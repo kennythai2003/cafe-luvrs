@@ -15,6 +15,7 @@
     "seed:sample": "tsx src/seedSample.ts"
   },
   "dependencies": {
+    "@better-auth/expo": "^1.7.31",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "better-auth": "^1.7.31",

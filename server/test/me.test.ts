@@ -40,6 +40,16 @@ test("the wrong password is refused", async () => {
   assert.equal(res.status, 401);
 });
 
+test("the phone app can sign in, and unknown apps cannot", async () => {
+  const body = { email: emails[0], password: "correct horse" };
+  const attempt = (origin: string) => request(app).post("/api/auth/sign-in/email").set("expo-origin", origin).set("Cookie", "x=1").send(body);
+  const res = await attempt("cafeluvrs://");
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  const cookie = (res.headers["set-cookie"] as unknown as string[]).map((c) => c.split(";")[0]).join("; ");
+  assert.equal((await request(app).get("/api/me").set("Cookie", cookie)).status, 200);
+  assert.equal((await attempt("evil://")).status, 403);
+});
+
 test("saving twice keeps one save, and each account sees only its own", async () => {
   assert.equal((await ana.put(`/api/me/saved/${cafeId}`)).status, 204);
   assert.equal((await ana.put(`/api/me/saved/${cafeId}`)).status, 204);
@@ -70,6 +80,18 @@ test("reviews are public, editable by their author only, and hide the email", as
   const res = await request(app).get(`/api/cafes/${cafeId}/reviews`);
   assert.ok(res.body.reviews.some((r: { id: string }) => r.id === id));
   assert.ok(!JSON.stringify(res.body).includes("@example.test"));
+});
+
+test("deleting an account removes everything it made", async () => {
+  const email = `cy-${run}@example.test`;
+  emails.push(email);
+  const cy = await signUp(email);
+  const id = randomUUID();
+  assert.equal((await cy.put(`/api/me/reviews/${id}`).send(review())).status, 200);
+  assert.equal((await cy.post("/api/auth/delete-user").set("Origin", origin).send({})).status, 200);
+  assert.equal((await cy.get("/api/me")).status, 401);
+  assert.equal(await prisma.review.count({ where: { id } }), 0);
+  assert.equal(await prisma.user.count({ where: { email } }), 0);
 });
 
 test("bad input is a 400 and an unknown cafe is a 404", async () => {

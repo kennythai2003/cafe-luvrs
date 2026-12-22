@@ -110,3 +110,26 @@ export type ActivityItem =
   | { kind: "review"; id: ID; at: string; userId: ID; cafeId: ID; review: Review }
   | { kind: "collection"; id: ID; at: string; userId: ID; collection: Collection }
   | { kind: "save"; id: ID; at: string; userId: ID; cafeId: ID };
+
+// ---- what the Express API sends, used by both the web app and the phone app
+
+export interface ApiCafe {
+  id: ID;
+  name: string;
+  kind: string;
+  address: string | null;
+  city: string;
+  region: string | null;
+  website: string | null;
+  phone: string | null;
+  lat: number;
+  lng: number;
+}
+
+export interface ApiUser {
+  id: ID;
+  name: string;
+  handle: string;
+  image: string | null;
+  joined: string;
+}

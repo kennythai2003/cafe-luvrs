@@ -5,21 +5,26 @@
 Find, save and review coffee shops. List-first like Beli, kept like a journal, with about 16,900 real cafes
 and bakeries in San Francisco, Los Angeles and New York.
 
-**Stack:** React, TypeScript, Tailwind · Node, Express, Prisma · PostgreSQL + PostGIS · OAuth 2.0 (Google) ·
+**Stack:** React, React Native (Expo), TypeScript, Tailwind · Node, Express, Prisma · PostgreSQL + PostGIS · OAuth 2.0 (Google) ·
 Docker, nginx · GitHub Actions · Terraform for AWS
 
 ![Home page](docs/images/home.jpg)
 
-| Search real shops | Shop page | On a phone |
+| Search real shops | Shop page | Website on a phone |
 | --- | --- | --- |
 | ![Search results for tartine in San Francisco](docs/images/search.jpg) | ![A sample shop page with hours and stamped vibe words](docs/images/cafe.jpg) | <img src="docs/images/phone-cafe.jpg" width="220" alt="The same shop page on a phone"> |
 
 The home and shop pages above show the demo's fictional sample data; search shows real shops.
 
+### The phone app
+
+![Home, a shop and a review in the iPhone app](docs/images/app.jpg)
+
 ## What it does
 
 - **Search** by name, street, city or kind, with typo-tolerant names ("tartne" still finds Tart to Tart).
 - **Accounts** with Google or email. Saves, lists and reviews live in PostgreSQL; reviews are public, emails never are.
+- **A phone app** (tested on iPhone; Android is configured but untested) on the same accounts, with cafes sorted by distance from you.
 - **Demo mode** for anyone signed out, kept entirely in the browser.
 - **Repeatable imports** from [Overture Maps](https://overturemaps.org) open data that merge duplicate listings and
   add nothing when run twice.
@@ -28,7 +33,7 @@ The home and shop pages above show the demo's fictional sample data; search show
 
 ```mermaid
 flowchart LR
-  browser([Browser]) --> cdn[CloudFront]
+  browser([Browser and phone app]) --> cdn[CloudFront]
   cdn -->|web app| s3[(S3)]
   cdn -->|"/api/*"| lb[Private load balancer]
   subgraph vpc [VPC]
@@ -83,12 +88,15 @@ npm run dev                            # web + api at http://localhost:5174
 npm --prefix server test               # api tests, against the local database
 ```
 
+For the phone app, see [`mobile`](mobile/README.md).
+
 For Google sign-in, create an OAuth web client with the redirect URI
 `http://localhost:5174/api/auth/callback/google` and put its id and secret in `server/.env`.
 
 To run the production images at http://localhost:8080: `docker compose --profile full up -d --build`
 
-Every push lints and builds the web app, tests the API against a real PostgreSQL, builds the images and
+Every push lints and builds the web app, tests the API against a real PostgreSQL, drives the phone app's screens
+against a running API, builds the images and
 validates the Terraform.
 
 ## Where things are
@@ -97,6 +105,7 @@ validates the Terraform.
 src/luvrs/      the web app: pages, phone layout, journal styling
 src/lib, store  api client; app state that syncs to the account
 src/concepts/   the five earlier designs, see docs/CONCEPTS.md
+mobile/         the phone app
 server/         Express API, Prisma schema and migrations, import job, tests
 infra/aws/      Terraform      infra/local/  nginx      infra/load/  load test
 ```

@@ -12,21 +12,8 @@
 
 import { CAFES } from "../data/cafes";
 import { USERS } from "../data/users";
-import type { Cafe, Collection, ID, Review, SearchParams, User } from "../types";
+import type { ApiCafe, ApiUser, Cafe, Collection, ID, Review, SearchParams, User } from "../types";
 import { activeFilterCount, searchCafes } from "./search";
-
-interface ApiCafe {
-  id: ID;
-  name: string;
-  kind: string;
-  address: string | null;
-  city: string;
-  region: string | null;
-  website: string | null;
-  phone: string | null;
-  lat: number;
-  lng: number;
-}
 
 export interface CafeResults {
   cafes: Cafe[];
@@ -74,14 +61,6 @@ function fromApi(c: ApiCafe): Cafe {
 
 // real people seen this session, for the same reason
 const people = new Map<ID, User>();
-
-interface ApiUser {
-  id: ID;
-  name: string;
-  handle: string;
-  image: string | null;
-  joined: string;
-}
 
 const initialAvatar = (name: string) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#d8cbb3"/><text x="48" y="62" text-anchor="middle" font-family="Georgia,serif" font-size="42" fill="#3b2a20">${[...name.toLowerCase()][0]?.replace(/[<&]/, "") ?? ""}</text></svg>`)}`;

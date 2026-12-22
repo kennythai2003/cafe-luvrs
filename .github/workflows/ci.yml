@@ -47,6 +47,44 @@ jobs:
       - run: npm run seed:sample
       - run: npm test
 
+  # the phone app's screens, driven against a real api and database
+  mobile:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: imresamu/postgis:17-3.5
+        env: { POSTGRES_USER: cafe, POSTGRES_PASSWORD: cafe, POSTGRES_DB: cafe_luvrs }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U cafe" --health-interval 2s --health-retries 30
+    env:
+      DATABASE_URL: postgresql://cafe:cafe@localhost:5432/cafe_luvrs
+      BETTER_AUTH_URL: http://localhost:3001
+      BETTER_AUTH_SECRET: only-used-by-throwaway-test-databases
+      EXPO_PUBLIC_API_URL: http://localhost:3001
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            mobile/package-lock.json
+      - run: npm --prefix server ci
+      - run: npm --prefix mobile ci
+      - run: npm --prefix server run db:generate
+      - run: npm --prefix server run db:migrate
+      - run: npm --prefix server run seed:sample
+      - run: npm --prefix mobile run typecheck
+      - name: test against the api
+        run: |
+          (cd server && npx tsx src/index.ts) &
+          curl --retry 20 --retry-delay 1 --retry-connrefused -sf http://localhost:3001/api/health
+          npm --prefix mobile test
+      - name: bundle for ios
+        run: npx expo export --platform ios
+        working-directory: mobile
+
   images:
     runs-on: ubuntu-latest
     steps:

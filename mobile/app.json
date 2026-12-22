@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "cafe luvrs",
+    "slug": "cafe-luvrs",
+    "scheme": "cafeluvrs",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f3ede0",
+    "ios": {
+      "bundleIdentifier": "com.kennythai.cafeluvrs",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.kennythai.cafeluvrs",
+      "adaptiveIcon": {
+        "backgroundColor": "#f3ede0",
+        "foregroundImage": "./assets/icon-foreground.png"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-font",
+      "expo-image",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Cafe Luvrs uses your location to show the cafes closest to you."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/cup.png",
+          "imageWidth": 180,
+          "backgroundColor": "#f3ede0"
+        }
+      ],
+      "expo-asset"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
