@@ -106,11 +106,11 @@ function Overview({ cafe }: { cafe: Cafe }) {
             </span>
             <span className="min-w-0 flex-1 py-3">
               <span className={cx("block text-[16px]", st.open ? "text-[#1f6f4a]" : "text-[#111]")}>{st.label}</span>
-              <span className="block text-[13px] text-[#6b6b6b]">today · {fmtHours(cafe.hours[today])}</span>
+              {cafe.hours.length > 0 && <span className="block text-[13px] text-[#6b6b6b]">today · {fmtHours(cafe.hours[today])}</span>}
             </span>
             <ChevronRight size={18} strokeWidth={2} className="c2p-chev shrink-0 text-[#c4c2bf]" aria-hidden />
           </button>
-          {hoursOpen && (
+          {hoursOpen && cafe.hours.length > 0 && (
             <ul id="c2p-hours" className="c2p-in pb-3 pl-[52px] pr-4">
               {[1, 2, 3, 4, 5, 6, 0].map((d) => (
                 <li key={d} className={cx("flex justify-between py-1.5 text-[15px] tabular-nums", d === today ? "font-semibold text-[#111]" : "text-[#6b6b6b]")} aria-current={d === today ? "date" : undefined}>
@@ -121,8 +121,19 @@ function Overview({ cafe }: { cafe: Cafe }) {
             </ul>
           )}
         </div>
+        {cafe.website && (
+          <a href={cafe.website} target="_blank" rel="noreferrer" className="block">
+            <Row title="website" trailing={<ChevronRight size={18} strokeWidth={2} className="text-[#c4c2bf]" aria-hidden />} />
+          </a>
+        )}
+        {cafe.phone && (
+          <a href={`tel:${cafe.phone}`} className="block">
+            <Row title="call" trailing={<span className="text-[15px] text-[#6b6b6b]">{cafe.phone}</span>} />
+          </a>
+        )}
       </Group>
 
+      {cafe.amenities.length > 0 && (
       <Group title="amenities">
         <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 px-4 py-4">
           {cafe.amenities.map((a) => (
@@ -133,10 +144,11 @@ function Overview({ cafe }: { cafe: Cafe }) {
           ))}
         </div>
       </Group>
+      )}
 
       <Group title="details">
-        <Row title="coffee" trailing={<span className="text-right text-[15px] text-[#6b6b6b]">{cafe.coffeeTypes.join(", ")}</span>} />
-        <Row title="room" trailing={<span className="max-w-[60%] text-right text-[15px] text-[#6b6b6b]">{cafe.atmosphere.join(", ")}</span>} />
+        {cafe.coffeeTypes.length > 0 && <Row title="coffee" trailing={<span className="text-right text-[15px] text-[#6b6b6b]">{cafe.coffeeTypes.join(", ")}</span>} />}
+        {cafe.atmosphere.length > 0 && <Row title="room" trailing={<span className="max-w-[60%] text-right text-[15px] text-[#6b6b6b]">{cafe.atmosphere.join(", ")}</span>} />}
         {cafe.roaster && <Row title="roaster" trailing={<span className="text-[15px] text-[#6b6b6b]">{cafe.roaster}</span>} />}
         {cafe.founded && <Row title="since" trailing={<span className="text-[15px] tabular-nums text-[#6b6b6b]">{cafe.founded}</span>} />}
         <Row title="saved by" trailing={<span className="text-[15px] tabular-nums text-[#6b6b6b]">{summary.saveCount} people</span>} />
@@ -157,6 +169,7 @@ function Overview({ cafe }: { cafe: Cafe }) {
 
 // ---------------------------------------------------------------- menu
 function Menu({ cafe }: { cafe: Cafe }) {
+  if (!cafe.menu.length) return <Empty title="no menu yet" body="nobody has added what this place serves." />;
   return (
     <div className="space-y-7 pt-5">
       <p className="flex items-center gap-2 px-5 text-[13px] text-[#6b6b6b]">
@@ -323,10 +336,18 @@ function CafeDetail({ cafe }: { cafe: Cafe }) {
         <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-[#6b6b6b]">
           <OpenState cafe={cafe} />
           <span aria-hidden>·</span>
-          <span aria-label={`price ${cafe.price} of 3`}>{priceLabel(cafe.price)}</span>
-          <span aria-hidden>·</span>
-          <span>{cafe.coffeeTypes.slice(0, 2).join(", ")}</span>
-          <span aria-hidden>·</span>
+          {cafe.price && (
+            <>
+              <span aria-label={`price ${cafe.price} of 3`}>{priceLabel(cafe.price)}</span>
+              <span aria-hidden>·</span>
+            </>
+          )}
+          {cafe.coffeeTypes.length > 0 && (
+            <>
+              <span>{cafe.coffeeTypes.slice(0, 2).join(", ")}</span>
+              <span aria-hidden>·</span>
+            </>
+          )}
           <button type="button" onClick={() => setTab("reviews")} className="c2p-press -my-2 inline-flex min-h-11 items-center text-[#111] underline decoration-[#d6d3d1] underline-offset-4">
             {plural(reviews.all.length, "review")}
           </button>

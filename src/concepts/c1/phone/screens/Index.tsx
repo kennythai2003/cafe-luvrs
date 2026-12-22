@@ -40,7 +40,7 @@ const chip = (on = false) =>
 
 export default function IndexScreen() {
   const s = useSearchState();
-  const { results, loading } = useCafeSearch(s.q, s.filters, s.city || undefined);
+  const { results, total, live, loading } = useCafeSearch(s.q, s.filters, s.city || undefined);
   const [sheet, setSheet] = useState<TabKey | null>(null);
   const y = useScrollY();
 
@@ -105,7 +105,7 @@ export default function IndexScreen() {
       <section aria-labelledby="cjp-results" className="mt-2">
         <div className="flex min-h-11 items-center border-b border-(--ink-2)/60 px-5">
           <h2 id="cjp-results" aria-live="polite" className="flex-1 font-journal text-[18px] text-(--ink)">
-            {loading ? "turning pages…" : `${results.length} ${results.length === 1 ? "entry" : "entries"}`}
+            {loading ? "turning pages…" : `${total} ${total === 1 ? "entry" : "entries"}`}
           </h2>
           {anything && (
             <button type="button" onClick={s.clearAll} className="-mr-2 h-11 rounded-full px-3 font-hand text-[21px] text-(--seal) active:bg-(--paper-lo)">
@@ -134,7 +134,13 @@ export default function IndexScreen() {
                   </>
                 }
               >
-                try fewer filters, another city, or a drink like <Hand className="text-[20px]">cortado</Hand> or <Hand className="text-[20px]">matcha</Hand>.
+                {live && s.activeCount > 0 ? (
+                  "nobody has told us the hours, prices or feeling of real shops yet."
+                ) : (
+                  <>
+                    try fewer filters, another city, or a street like <Hand className="text-[20px]">valencia</Hand>.
+                  </>
+                )}
               </Blank>
             </li>
           ) : (
@@ -144,7 +150,7 @@ export default function IndexScreen() {
       </section>
       <BottomSpacer />
 
-      <FilterSheet open={sheet !== null} tab={sheet ?? "coffeeTypes"} setTab={setSheet} onClose={() => setSheet(null)} count={loading ? null : results.length} />
+      <FilterSheet open={sheet !== null} tab={sheet ?? "coffeeTypes"} setTab={setSheet} onClose={() => setSheet(null)} count={loading ? null : total} />
     </>
   );
 }

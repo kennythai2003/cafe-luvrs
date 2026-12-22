@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Cafe {
+  id           String                                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String
+  kind         String
+  brand        String?
+  address      String?
+  neighborhood String?
+  city         String
+  metro        String
+  region       String?
+  postcode     String?
+  website      String?
+  phone        String?
+  location     Unsupported("geography(Point, 4326)")
+  createdAt    DateTime                              @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime                              @default(now()) @map("updated_at") @db.Timestamptz
+  sources      CafeSource[]
+
+  @@index([metro], map: "cafes_metro_idx")
+  @@index([location], type: Gist, map: "cafes_location_idx")
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "cafes_name_trgm_idx")
+  @@map("cafes")
+}
+
+// Where a cafe came from. Duplicate listings point at the same cafe.
+model CafeSource {
+  source     String
+  sourceId   String   @map("source_id")
+  cafeId     String   @map("cafe_id") @db.Uuid
+  isPrimary  Boolean  @map("is_primary")
+  confidence Float
+  importedAt DateTime @default(now()) @map("imported_at") @db.Timestamptz
+  cafe       Cafe     @relation(fields: [cafeId], references: [id], onDelete: Cascade)
+
+  @@id([source, sourceId])
+  @@index([cafeId], map: "cafe_sources_cafe_id_idx")
+  @@map("cafe_sources")
+}

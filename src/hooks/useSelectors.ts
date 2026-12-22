@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { CAFES } from "../data/cafes";
 import { SEED_FRIEND_SAVES } from "../data/collections";
 import { USERS } from "../data/users";
-import { getCafe, getUser } from "../lib/api";
+import { getCafe, getUser, isRealCafe } from "../lib/api";
 import { useStore } from "../store/AppStore";
 import type { ActivityItem, Cafe, Collection, ID, Review, User } from "../types";
 
@@ -53,7 +53,7 @@ export function useCafeSummary(cafeId: ID | undefined): CafeSummary {
     const friendReviewers = Array.from(new Set(rs.filter((r) => follow.has(r.userId)).map((r) => r.userId))).map((id) => getUser(id)!).filter(Boolean);
     const friendSavers = SEED_FRIEND_SAVES.filter((s) => s.cafeId === cafeId && follow.has(s.userId)).map((s) => getUser(s.userId)!).filter(Boolean);
     // stable pseudo community count so numbers look alive but never jump around
-    const base = cafeId ? [...cafeId].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 180 + 40 : 0;
+    const base = cafeId && !isRealCafe(cafeId) ? [...cafeId].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 180 + 40 : 0;
     return {
       reviewCount: rs.length,
       ratedCount: rated.length,
@@ -159,7 +159,7 @@ export function useTasteProfile(userId?: ID) {
     return {
       coffeeTypes: tally(cafes.flatMap((c) => c.coffeeTypes)).slice(0, 4),
       atmosphere: tally(cafes.flatMap((c) => c.atmosphere)).slice(0, 4),
-      neighborhoods: tally(cafes.map((c) => c.neighborhood)).slice(0, 4),
+      neighborhoods: tally(cafes.map((c) => (isRealCafe(c.id) ? c.city : c.neighborhood))).slice(0, 4),
       drinks: tally(reviews.map((r) => r.favoriteDrink)).slice(0, 4),
       cafesVisited: new Set(reviews.map((r) => r.cafeId)).size,
       reviewCount: reviews.length,

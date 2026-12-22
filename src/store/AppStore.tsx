@@ -8,7 +8,7 @@ import type { Collection, ID, Review } from "../types";
 // One store for every concept, so a cafe saved in concept 1 is saved in concept 4 too:
 // that makes side-by-side comparison honest. Persisted to localStorage under one key.
 
-const KEY = "cafe-luvrs:demo:v1";
+export const STORE_KEY = "cafe-luvrs:demo:v1";
 
 export interface DemoState {
   saved: Record<ID, string>; // cafeId -> iso date saved
@@ -110,14 +110,14 @@ export interface StoreApi {
 const Ctx = createContext<StoreApi | null>(null);
 
 export function AppStoreProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, () => storage.get<DemoState>(KEY, seed()));
+  const [state, dispatch] = useReducer(reducer, undefined, () => storage.get<DemoState>(STORE_KEY, seed()));
 
-  useEffect(() => storage.set(KEY, state), [state]);
+  useEffect(() => storage.set(STORE_KEY, state), [state]);
 
   // keep tabs in sync: saving in one concept tab shows up in another
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === KEY) window.location.reload();
+      if (e.key === STORE_KEY) window.location.reload();
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { BookOpen, PenLine } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import { Img } from "../../components/Img";
-import { CAFES } from "../../hooks/useSelectors";
+import { useCafePicker } from "../../hooks/useCafes";
 import { useStore } from "../../store/AppStore";
 import { Dialog } from "./components/Dialog";
 import { Toaster } from "./components/Toaster";
@@ -153,7 +153,7 @@ function WriteEntryDialog({ open, onClose }: { open: boolean; onClose: () => voi
   const nav = useNavigate();
   const { state, meId } = useStore();
   const written = new Set(state.reviews.filter((r) => r.userId === meId).map((r) => r.cafeId));
-  const list = CAFES.filter((c) => !q.trim() || `${c.name} ${c.neighborhood} ${c.city}`.includes(q.trim().toLowerCase()));
+  const list = useCafePicker(q);
   const go = (id: string) => {
     onClose();
     setQ("");

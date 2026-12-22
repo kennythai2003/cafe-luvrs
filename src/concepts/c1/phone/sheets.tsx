@@ -4,7 +4,8 @@ import { createContext, useContext, useState } from "react";
 import { Check, Lock, Plus, Search as SearchIcon, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Img } from "../../../components/Img";
-import { CAFES, useCollections } from "../../../hooks/useSelectors";
+import { useCafePicker } from "../../../hooks/useCafes";
+import { useCollections } from "../../../hooks/useSelectors";
 import { useStore } from "../../../store/AppStore";
 import { useToasts } from "../../../store/Toasts";
 import type { Cafe, Collection } from "../../../types";
@@ -24,8 +25,7 @@ export function WriteSheet({ open, onClose }: { open: boolean; onClose: () => vo
   const nav = useNavigate();
   const { state, meId } = useStore();
   const written = new Set(state.reviews.filter((r) => r.userId === meId).map((r) => r.cafeId));
-  const needle = q.trim().toLowerCase();
-  const list = CAFES.filter((c) => !needle || `${c.name} ${c.neighborhood} ${c.city}`.toLowerCase().includes(needle));
+  const list = useCafePicker(q);
   const go = (id: string) => {
     onClose();
     setQ("");

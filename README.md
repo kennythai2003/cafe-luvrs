@@ -1,16 +1,26 @@
 # cafe luvrs · five frontend concepts
 
 A cafe discovery and review community, prototyped five ways. One React app, five independently
-routed concepts, one shared mock-data layer. No backend yet.
+routed concepts, one shared data layer, and an Express + PostgreSQL API for real shops.
 
 ## Run it
 
+Needs Node and Docker Desktop.
+
 ```bash
-npm install
-npm run dev        # http://localhost:5173
-npm run build      # typecheck + production build
-npm run preview    # serve the production build
+npm install && npm --prefix server install
+cp server/.env.example server/.env
+npm --prefix server run db:up          # postgres + postgis in docker
+npm --prefix server run db:migrate
+npm --prefix server run db:generate
+npm --prefix server run import:cafes -- "San Francisco"   # also "Los Angeles", "New York"
+npm run dev                            # web + api together
+npm --prefix server test               # api tests, against the local database
 ```
+
+Shop search and shop pages use real data from [Overture Maps](https://overturemaps.org) through the
+Express API in `server/`. People, reviews, saves and lists are still sample data in the browser. If the
+API is not running, search shows the fictional sample cafes instead.
 
 | Route | What it is |
 | --- | --- |
@@ -34,7 +44,7 @@ concepts. "reset demo data" on the gallery page restores the seed.
 src/
   types/        domain types (Cafe, Review, User, Collection, Filters...), API-shaped
   data/         fictional cafes, users, reviews, collections; verified Unsplash photos
-  lib/          api.ts (mock endpoints with latency), search.ts, format.ts, storage.ts
+  lib/          api.ts (client for the Express API), search.ts, format.ts, storage.ts
   store/        AppStore (reducer + localStorage), headless Toasts
   hooks/        useCafeSearch/useCafe, selectors (feed, summaries, taste profile), forms
   components/   shared, style-agnostic pieces (Img, ConceptBar, ScrollToTop)

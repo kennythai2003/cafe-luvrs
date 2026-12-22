@@ -123,7 +123,7 @@ function CafePage({ cafe }: { cafe: Cafe }) {
 
       <div key={section} className="cj-fade min-h-[50dvh]">
         {section === "page" && <ThePage cafe={cafe} filedCount={filed.length} onFile={() => setFiling(true)} />}
-        {section === "menu" && <MenuCard cafe={cafe} />}
+        {section === "menu" && (cafe.menu.length ? <MenuCard cafe={cafe} /> : <Blank title="no menu yet.">nobody has copied it into the journal.</Blank>)}
         {section === "entries" && (
           <section aria-label="entries" className="pt-2">
             {all.length === 0 ? (
@@ -266,7 +266,7 @@ function ThePage({ cafe, filedCount, onFile }: { cafe: Cafe; filedCount: number;
             <Hand className="mt-1 block text-[20px]">nobody's written it down yet</Hand>
           )}
         </div>
-        <div>
+        <div hidden={!feeling.length}>
           <p className="font-journal text-[12px] tracking-[0.13em] text-(--muted)">the feeling</p>
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {feeling.map((v, i) => (
@@ -297,7 +297,7 @@ function ThePage({ cafe, filedCount, onFile }: { cafe: Cafe; filedCount: number;
               <span className="font-hand text-[20px] text-(--muted)">hours</span>
               <span className={cx("font-journal text-[13.5px]", openState(cafe).open ? "text-(--seal)" : "text-(--faint)")}>{openState(cafe).label}</span>
             </p>
-            <table className="mt-1 w-full font-journal text-[15px]">
+            <table hidden={!cafe.hours.length} className="mt-1 w-full font-journal text-[15px]">
               <caption className="sr-only">opening hours</caption>
               <tbody>
                 {[1, 2, 3, 4, 5, 6, 0].map((d) => {
@@ -315,12 +315,26 @@ function ThePage({ cafe, filedCount, onFile }: { cafe: Cafe; filedCount: number;
               </tbody>
             </table>
           </li>
-          <li className="flex items-center gap-3 px-4 py-3">
+          {cafe.website && (
+            <li>
+              <a href={cafe.website} target="_blank" rel="noreferrer" className="flex min-h-[48px] items-center px-4 font-journal text-[15.5px] text-(--ink-2) underline underline-offset-4">
+                their website
+              </a>
+            </li>
+          )}
+          {cafe.phone && (
+            <li>
+              <a href={`tel:${cafe.phone}`} className="flex min-h-[48px] items-center px-4 font-journal text-[15.5px] text-(--ink-2)">
+                {cafe.phone}
+              </a>
+            </li>
+          )}
+          {cafe.price && <li className="flex items-center gap-3 px-4 py-3">
             <span className="w-20 shrink-0 font-hand text-[20px] text-(--muted)">price</span>
             <span className="font-journal text-[15.5px] text-(--ink-2)">
               {priceLabel(cafe.price)} <span className="italic text-(--faint)">{PRICE_WORDS[cafe.price]}</span>
             </span>
-          </li>
+          </li>}
           {cafe.roaster && (
             <li className="flex items-center gap-3 px-4 py-3">
               <span className="w-20 shrink-0 font-hand text-[20px] text-(--muted)">beans</span>
@@ -334,7 +348,7 @@ function ThePage({ cafe, filedCount, onFile }: { cafe: Cafe; filedCount: number;
               <span className="text-[13px] text-(--faint)">from {s.ratedCount} who rated</span>
             </li>
           )}
-          <li className="px-4 py-3">
+          <li hidden={!cafe.amenities.length} className="px-4 py-3">
             <p className="font-hand text-[20px] text-(--muted)">checked off</p>
             <ul className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1.5">
               {AMENITIES.map((a) => {

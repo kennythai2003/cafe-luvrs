@@ -16,7 +16,7 @@ export const fmtTime = (t: string) => {
   return m ? `${hh}:${String(m).padStart(2, "0")}${ap}` : `${hh}${ap}`;
 };
 
-export const fmtHours = (h: Hours[number]) => (h ? `${fmtTime(h.open)} – ${fmtTime(h.close)}` : "closed");
+export const fmtHours = (h: Hours[number] | undefined) => (h === undefined ? "not listed" : h ? `${fmtTime(h.open)} – ${fmtTime(h.close)}` : "closed");
 
 export interface OpenState {
   open: boolean;
@@ -24,6 +24,7 @@ export interface OpenState {
 }
 
 export const openState = (cafe: Cafe, now = new Date()): OpenState => {
+  if (!cafe.hours.length) return { open: false, label: "hours not listed" };
   const d = now.getDay();
   const mins = now.getHours() * 60 + now.getMinutes();
   const today = cafe.hours[d];
@@ -39,7 +40,7 @@ export const openState = (cafe: Cafe, now = new Date()): OpenState => {
   return { open: false, label: "closed" };
 };
 
-export const priceLabel = (p: Price) => "$".repeat(p);
+export const priceLabel = (p: Price | null) => "$".repeat(p ?? 0);
 
 export const money = (n: number) => `$${n % 1 === 0 ? n : n.toFixed(2)}`;
 

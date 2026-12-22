@@ -2,8 +2,7 @@ import { Hash, MapPin, Search, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Img } from "../../../components/Img";
-import { CAFES } from "../../../hooks/useSelectors";
-import { suggest } from "../../../lib/search";
+import { useSuggestions } from "../../../hooks/useCafes";
 import { CITIES, label, to } from "../theme";
 
 type Item =
@@ -21,14 +20,14 @@ export function SearchBox({ q, onQ, onCity }: { q: string; onQ: (v: string) => v
   const nav = useNavigate();
   const listId = useId();
 
+  const s = useSuggestions(q);
   const items: Item[] = useMemo(() => {
-    const s = suggest(CAFES, q);
     return [
       ...s.cafes.map((c): Item => ({ kind: "cafe", id: c.id, text: c.name, sub: `${c.neighborhood}, ${c.city}`, photo: c.photos[0].url })),
       ...s.places.map((p): Item => ({ kind: "place", id: `p-${p}`, text: p })),
       ...s.tags.map((t): Item => ({ kind: "tag", id: `t-${t}`, text: t })),
     ];
-  }, [q]);
+  }, [s]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

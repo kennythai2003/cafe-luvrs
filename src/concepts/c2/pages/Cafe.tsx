@@ -84,14 +84,18 @@ function Overview({ cafe }: { cafe: Cafe }) {
           </div>
         )}
         <dl className="mt-8 grid grid-cols-2 gap-6 border-t border-[#e7e5e4] pt-5 text-[14px] sm:grid-cols-3">
-          <div>
-            <dt className={label}>coffee</dt>
-            <dd className="mt-1">{cafe.coffeeTypes.join(", ")}</dd>
-          </div>
-          <div>
-            <dt className={label}>room</dt>
-            <dd className="mt-1">{cafe.atmosphere.join(", ")}</dd>
-          </div>
+          {cafe.coffeeTypes.length > 0 && (
+            <div>
+              <dt className={label}>coffee</dt>
+              <dd className="mt-1">{cafe.coffeeTypes.join(", ")}</dd>
+            </div>
+          )}
+          {cafe.atmosphere.length > 0 && (
+            <div>
+              <dt className={label}>room</dt>
+              <dd className="mt-1">{cafe.atmosphere.join(", ")}</dd>
+            </div>
+          )}
           {cafe.roaster && (
             <div>
               <dt className={label}>roaster</dt>
@@ -133,7 +137,7 @@ function Overview({ cafe }: { cafe: Cafe }) {
               <OpenState cafe={cafe} className="text-[12px]" />
             </dt>
             <dd className="mt-2">
-              <ul>
+              <ul hidden={!cafe.hours.length}>
                 {/* week starts monday; today in black + medium, the rest grey */}
                 {[1, 2, 3, 4, 5, 6, 0].map((d) => (
                   <li key={d} className={`flex justify-between py-1 tabular-nums ${d === today ? "font-medium text-[#111]" : "text-[#6b6b6b]"}`} aria-current={d === today ? "date" : undefined}>
@@ -147,7 +151,24 @@ function Overview({ cafe }: { cafe: Cafe }) {
               </ul>
             </dd>
           </div>
-          <div className="py-4">
+          {(cafe.website || cafe.phone) && (
+            <div className="py-4">
+              <dt className={label}>contact</dt>
+              <dd className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                {cafe.website && (
+                  <a href={cafe.website} target="_blank" rel="noreferrer" className={link}>
+                    website
+                  </a>
+                )}
+                {cafe.phone && (
+                  <a href={`tel:${cafe.phone}`} className={link}>
+                    {cafe.phone}
+                  </a>
+                )}
+              </dd>
+            </div>
+          )}
+          <div className="py-4" hidden={!cafe.amenities.length}>
             <dt className={label}>amenities</dt>
             <dd className="mt-2">
               <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
@@ -160,7 +181,7 @@ function Overview({ cafe }: { cafe: Cafe }) {
               </ul>
             </dd>
           </div>
-          <div className="py-4">
+          <div className="py-4" hidden={!cafe.tags.length}>
             <dt className={label}>tags</dt>
             <dd className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
               {cafe.tags.map((t) => (
@@ -177,6 +198,7 @@ function Overview({ cafe }: { cafe: Cafe }) {
 }
 
 function Menu({ cafe }: { cafe: Cafe }) {
+  if (!cafe.menu.length) return <Empty title="no menu yet" body="nobody has added what this place serves." />;
   return (
     <div className="grid grid-cols-12 gap-x-10">
       <div className="col-span-12 md:col-span-10 lg:col-span-8">
@@ -296,10 +318,18 @@ export function CafePage() {
           <p className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[14px] text-[#6b6b6b]">
             <OpenState cafe={cafe} />
             <span aria-hidden>·</span>
-            <span aria-label={`price ${cafe.price} of 3`}>{priceLabel(cafe.price)}</span>
-            <span aria-hidden>·</span>
-            <span>{cafe.coffeeTypes.slice(0, 2).join(", ")}</span>
-            <span aria-hidden>·</span>
+            {cafe.price && (
+              <>
+                <span aria-label={`price ${cafe.price} of 3`}>{priceLabel(cafe.price)}</span>
+                <span aria-hidden>·</span>
+              </>
+            )}
+            {cafe.coffeeTypes.length > 0 && (
+              <>
+                <span>{cafe.coffeeTypes.slice(0, 2).join(", ")}</span>
+                <span aria-hidden>·</span>
+              </>
+            )}
             <button type="button" onClick={() => setTab("reviews")} className={`text-[#6b6b6b] hover:text-[#111] ${link}`}>
               {plural(reviews.all.length, "review")}
             </button>

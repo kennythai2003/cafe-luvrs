@@ -2,7 +2,8 @@ import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Img } from "../../../components/Img";
-import { CAFES, useCafeReviews } from "../../../hooks/useSelectors";
+import { useCafePicker } from "../../../hooks/useCafes";
+import { useCafeReviews } from "../../../hooks/useSelectors";
 import { useStore } from "../../../store/AppStore";
 import type { Cafe } from "../../../types";
 import { input, press, to } from "../theme";
@@ -31,13 +32,12 @@ export function ReviewPicker({ open, onClose }: { open: boolean; onClose: () => 
   const [q, setQ] = useState("");
   const nav = useNavigate();
   const { state, meId } = useStore();
+  const found = useCafePicker(q);
   const list = useMemo(() => {
-    const s = q.trim().toLowerCase();
     const reviewed = new Set(state.reviews.filter((r) => r.userId === meId).map((r) => r.cafeId));
     // saved-but-not-reviewed first: those are the likeliest next reviews
-    const ranked = [...CAFES].sort((a, b) => Number(Boolean(state.saved[b.id]) && !reviewed.has(b.id)) - Number(Boolean(state.saved[a.id]) && !reviewed.has(a.id)));
-    return s ? ranked.filter((c) => `${c.name} ${c.neighborhood} ${c.city}`.includes(s)) : ranked;
-  }, [q, state.saved, state.reviews, meId]);
+    return [...found].sort((a, b) => Number(Boolean(state.saved[b.id]) && !reviewed.has(b.id)) - Number(Boolean(state.saved[a.id]) && !reviewed.has(a.id)));
+  }, [found, state.saved, state.reviews, meId]);
 
   return (
     <Sheet open={open} onClose={onClose} title="write a review" description="which cafe are you sharing?">

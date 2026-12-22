@@ -44,8 +44,12 @@ export function CafeRow({
           <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[13px] text-[#6b6b6b]">
             <span>{cafe.neighborhood}</span>
             <span aria-hidden>·</span>
-            <span aria-label={`price ${cafe.price} of 3`}>{priceLabel(cafe.price)}</span>
-            <span aria-hidden>·</span>
+            {cafe.price && (
+              <>
+                <span aria-label={`price ${cafe.price} of 3`}>{priceLabel(cafe.price)}</span>
+                <span aria-hidden>·</span>
+              </>
+            )}
             <OpenState cafe={cafe} />
           </span>
           {why && <span className="mt-1 block truncate text-[13px] italic text-[#6b6b6b]">{why}</span>}

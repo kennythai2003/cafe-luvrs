@@ -92,7 +92,7 @@ function CafeDetail({ cafe }: { cafe: Cafe }) {
               <Tag flavour="caramel">
                 <MapPin size={13} aria-hidden /> {cafe.neighborhood}, {cafe.city}
               </Tag>
-              <Tag flavour="caramel">{"$".repeat(cafe.price)}</Tag>
+              <Tag flavour="caramel">{"$".repeat(cafe.price ?? 0)}</Tag>
             </div>
             <h1 className="mt-3 font-play text-[46px] leading-[0.95] font-bold tracking-tight md:text-[60px] lg:text-[72px]">{cafe.name}</h1>
             <p className="mt-3 font-play text-[20px] font-medium" style={{ color: "#2d1b12" }}>
@@ -436,7 +436,7 @@ function TheDeets({ cafe }: { cafe: Cafe }) {
             )}
             <div className="rounded-2xl bg-white/70 p-3">
               <dt className="text-[12.5px] font-extrabold opacity-55">price</dt>
-              <dd className="font-bold">{["", "easy on the wallet", "a little treat", "a splurge"][cafe.price]}</dd>
+              <dd className="font-bold">{["", "easy on the wallet", "a little treat", "a splurge"][cafe.price ?? 0]}</dd>
             </div>
           </dl>
         </div>

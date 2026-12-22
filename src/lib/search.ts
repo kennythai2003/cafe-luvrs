@@ -39,7 +39,7 @@ export function searchCafes(cafes: Cafe[], { q, city, filters: f }: SearchParams
     }
     if (f.coffeeTypes.length && !f.coffeeTypes.some((t) => c.coffeeTypes.includes(t))) return false;
     if (f.atmosphere.length && !f.atmosphere.some((t) => c.atmosphere.includes(t))) return false;
-    if (f.price.length && !f.price.includes(c.price)) return false;
+    if (f.price.length && (!c.price || !f.price.includes(c.price))) return false;
     if (f.amenities.length && !f.amenities.every((t) => c.amenities.includes(t))) return false;
     if (f.openNow && !openState(c, now).open) return false;
     return true;

@@ -39,8 +39,12 @@ export function CafeListRow({ cafe, rank, why, thumb = true, trailing, chevron =
             <span className="mt-1 flex items-center gap-1.5 truncate text-[13px] text-[#6b6b6b]">
               <span className="truncate">{cafe.neighborhood}</span>
               <span aria-hidden>·</span>
-              <span aria-label={`price ${cafe.price} of 3`}>{priceLabel(cafe.price)}</span>
-              <span aria-hidden>·</span>
+              {cafe.price && (
+                <>
+                  <span aria-label={`price ${cafe.price} of 3`}>{priceLabel(cafe.price)}</span>
+                  <span aria-hidden>·</span>
+                </>
+              )}
               <OpenState cafe={cafe} className="truncate" />
             </span>
             {why && <span className="mt-0.5 block truncate text-[13px] italic text-[#8a8a8a]">{why}</span>}

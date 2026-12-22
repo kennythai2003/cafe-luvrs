@@ -5,7 +5,8 @@ import { useMemo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { Sheet } from "../../../components/app";
 import { Img } from "../../../components/Img";
-import { CAFES, useCollections } from "../../../hooks/useSelectors";
+import { useCafePicker } from "../../../hooks/useCafes";
+import { useCollections } from "../../../hooks/useSelectors";
 import { plural } from "../../../lib/format";
 import { useStore } from "../../../store/AppStore";
 import { useToasts } from "../../../store/Toasts";
@@ -121,15 +122,13 @@ export function ReviewPickerSheet({ open, onClose }: { open: boolean; onClose: (
   const [q, setQ] = useState("");
   const nav = useNavigate();
   const { state, meId } = useStore();
+  const all = useCafePicker(q);
   const { next, rest } = useMemo(() => {
-    const s = q.trim().toLowerCase();
     const reviewed = new Set(state.reviews.filter((r) => r.userId === meId).map((r) => r.cafeId));
-    const hit = (c: Cafe) => !s || `${c.name} ${c.neighborhood} ${c.city}`.includes(s);
-    const all = CAFES.filter(hit);
     // saved-but-unreviewed first: the likeliest next review
     const next = all.filter((c) => state.saved[c.id] && !reviewed.has(c.id));
     return { next, rest: all.filter((c) => !next.includes(c)).map((c) => ({ cafe: c, reviewed: reviewed.has(c.id) })) };
-  }, [q, state.saved, state.reviews, meId]);
+  }, [all, state.saved, state.reviews, meId]);
 
   const pick = (cafe: Cafe) => {
     onClose();

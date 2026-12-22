@@ -282,7 +282,7 @@ function InfoCard({ cafe }: { cafe: Cafe }) {
           <h3 className="mb-1 text-[12.5px] font-bold text-(--mute)">price</h3>
           <p className="text-[14.5px]">
             <span className="font-mono text-(--ember)">{priceLabel(cafe.price)}</span>
-            <span className="text-(--mute)"> · {["", "easy on the wallet", "a regular treat", "special occasion"][cafe.price]}</span>
+            <span className="text-(--mute)"> · {["", "easy on the wallet", "a regular treat", "special occasion"][cafe.price ?? 0]}</span>
           </p>
         </div>
         <div>

@@ -1,13 +1,12 @@
 import { ChevronDown, Clock, Hash, MapPin, Search as SearchIcon, SlidersHorizontal, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppBar, BottomSpacer, Screen, Sheet } from "../../../../components/app";
 import { Img } from "../../../../components/Img";
-import { useCafeSearch } from "../../../../hooks/useCafes";
+import { useCafeSearch, useSuggestions } from "../../../../hooks/useCafes";
 import { useSearchState } from "../../../../hooks/useForms";
-import { CAFES } from "../../../../hooks/useSelectors";
 import { plural, priceLabel } from "../../../../lib/format";
-import { AMENITIES, ATMOSPHERES, COFFEE_TYPES, PRICES, suggest } from "../../../../lib/search";
+import { AMENITIES, ATMOSPHERES, COFFEE_TYPES, PRICES } from "../../../../lib/search";
 import { CITIES, to } from "../../theme";
 import { CafeListRow, SaveIconButton } from "../rows";
 import { CitySheet } from "../sheets";
@@ -16,7 +15,7 @@ import { barTitle, chipCls, cx, pbtn } from "../theme";
 import { CheckDot, Empty, Group, Row, RowSkeleton, SheetHead, Switch } from "../ui";
 
 type S = ReturnType<typeof useSearchState>;
-const TRY = ["light roast", "croissant", "hojicha", "reading nook", "espresso flight", "cold brew tonic"];
+const TRY = ["bakery", "roasters", "mission st", "tartine", "croissant", "tea"];
 const isCity = (p: string) => (CITIES as readonly string[]).includes(p);
 
 // ---------------------------------------------------------------- filters (full page sheet)
@@ -117,7 +116,7 @@ function SuggestRow({ icon, title, sub, onClick, trailing }: { icon: ReactNode; 
 }
 
 function Suggestions({ q, onPick, recent }: { q: string; onPick: (p: Pick) => void; recent: ReturnType<typeof useRecentSearches> }) {
-  const s = useMemo(() => suggest(CAFES, q), [q]);
+  const s = useSuggestions(q);
   const term = q.trim();
   if (!term)
     return (
@@ -166,7 +165,7 @@ function Suggestions({ q, onPick, recent }: { q: string; onPick: (p: Pick) => vo
   return (
     <div className="pb-10">
       <ul className="c2p-list">
-        <SuggestRow icon={<SearchIcon size={16} strokeWidth={1.75} aria-hidden />} title={<>search for “{term}”</>} sub={none ? "no quick matches; searches every cafe, menu and tag" : undefined} onClick={() => onPick({ kind: "term", text: term })} />
+        <SuggestRow icon={<SearchIcon size={16} strokeWidth={1.75} aria-hidden />} title={<>search for “{term}”</>} sub={none ? "no quick matches; searches every name and street" : undefined} onClick={() => onPick({ kind: "term", text: term })} />
       </ul>
       {s.cafes.length > 0 && (
         <section aria-label="cafes" className="mt-3">
@@ -205,7 +204,7 @@ function Suggestions({ q, onPick, recent }: { q: string; onPick: (p: Pick) => vo
 // ---------------------------------------------------------------- screen
 export function SearchScreen() {
   const s = useSearchState();
-  const { results, loading } = useCafeSearch(s.q, s.filters, s.city || undefined);
+  const { results, total, live, loading } = useCafeSearch(s.q, s.filters, s.city || undefined);
   const recent = useRecentSearches();
   const nav = useNavigate();
   const input = useRef<HTMLInputElement>(null);
@@ -348,7 +347,7 @@ export function SearchScreen() {
               "searching…"
             ) : (
               <>
-                <span className="font-semibold tabular-nums text-[#111]">{plural(results.length, "cafe")}</span> in {s.city || "every city"}
+                <span className="font-semibold tabular-nums text-[#111]">{plural(total, "cafe")}</span> in {s.city || "every city"}
                 {s.q && <> for “{s.q}”</>}
               </>
             )}
@@ -374,7 +373,7 @@ export function SearchScreen() {
         ) : (
           <Empty
             title="nothing brewing"
-            body={`no cafes match ${s.q ? `“${s.q}” with ` : ""}these filters${s.city ? ` in ${s.city}` : ""}. try fewer filters or another city.`}
+            body={live && s.activeCount > 0 ? "we don’t know the hours, prices or vibe of real shops yet. clear the filters to see them all." : `no cafes match ${s.q ? `“${s.q}” with ` : ""}these filters${s.city ? ` in ${s.city}` : ""}. try fewer filters or another city.`}
             action={
               <>
                 {s.activeCount > 0 && (
@@ -398,7 +397,7 @@ export function SearchScreen() {
         </div>
       )}
 
-      <FilterSheet open={filters} onClose={() => setFilters(false)} s={s} count={results.length} loading={loading} />
+      <FilterSheet open={filters} onClose={() => setFilters(false)} s={s} count={total} loading={loading} />
       <CitySheet open={cityOpen} onClose={() => setCityOpen(false)} value={s.city} cities={CITIES} allLabel="every city" onPick={(c) => s.setCity(c)} />
     </Screen>
   );

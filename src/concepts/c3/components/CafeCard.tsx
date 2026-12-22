@@ -43,7 +43,7 @@ export function CafeCard({ cafe, extra, compact }: { cafe: Cafe; extra?: ReactNo
           </Link>
         </h3>
         <p className="mt-0.5 text-[14px] text-[#2d1b12]/65">
-          {cafe.neighborhood} · {"$".repeat(cafe.price)}
+          {cafe.neighborhood} · {"$".repeat(cafe.price ?? 0)}
         </p>
         {!compact && <p className="mt-1.5 line-clamp-2 text-[14.5px] leading-snug">{cafe.tagline}</p>}
         <div className="mt-auto flex flex-wrap gap-1.5 pt-3">

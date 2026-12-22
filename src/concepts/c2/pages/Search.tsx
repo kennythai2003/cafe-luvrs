@@ -11,7 +11,7 @@ import { Empty, RowSkeleton, Segmented } from "../components/ui";
 import { Page } from "../layout";
 import { CITIES, btn, chip, label, link } from "../theme";
 
-const TRY = ["light roast", "croissant", "hojicha", "reading nook", "espresso flight", "cold brew tonic"];
+const TRY = ["bakery", "roasters", "mission st", "tartine", "croissant", "tea"];
 
 type S = ReturnType<typeof useSearchState>;
 
@@ -84,7 +84,7 @@ function FilterSheet({ open, onClose, s, count, loading }: { open: boolean; onCl
 
 export function SearchPage() {
   const s = useSearchState();
-  const { results, loading } = useCafeSearch(s.q, s.filters, s.city || undefined);
+  const { results, total, live, loading } = useCafeSearch(s.q, s.filters, s.city || undefined);
   const [sheet, setSheet] = useState(false);
   const f = s.filters;
 
@@ -160,7 +160,7 @@ export function SearchPage() {
                 "searching…"
               ) : (
                 <>
-                  <span className="font-medium tabular-nums text-[#111]">{plural(results.length, "cafe")}</span> in {where}
+                  <span className="font-medium tabular-nums text-[#111]">{plural(total, "cafe")}</span> in {where}
                   {s.q && <> for “{s.q}”</>}
                 </>
               )}
@@ -187,7 +187,7 @@ export function SearchPage() {
             <div className="mt-8">
               <Empty
                 title="nothing brewing here"
-                body={`no cafes match ${s.q ? `“${s.q}” with ` : ""}these filters${s.city ? ` in ${s.city}` : ""}. try fewer filters or another city.`}
+                body={live && s.activeCount > 0 ? "we don’t know the hours, prices or vibe of real shops yet. clear the filters to see them all." : `no cafes match ${s.q ? `“${s.q}” with ` : ""}these filters${s.city ? ` in ${s.city}` : ""}. try fewer filters or another city.`}
                 action={
                   <div className="flex flex-wrap gap-2 md:justify-center">
                     {s.activeCount > 0 && (
@@ -220,7 +220,7 @@ export function SearchPage() {
         </aside>
       </section>
 
-      <FilterSheet open={sheet} onClose={() => setSheet(false)} s={s} count={results.length} loading={loading} />
+      <FilterSheet open={sheet} onClose={() => setSheet(false)} s={s} count={total} loading={loading} />
     </Page>
   );
 }

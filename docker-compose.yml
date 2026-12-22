@@ -1,0 +1,16 @@
+# Local stand-ins for the AWS services: Postgres for RDS.
+services:
+  db:
+    image: imresamu/postgis:17-3.5 # postgis build that also supports Apple silicon
+    environment:
+      POSTGRES_USER: cafe
+      POSTGRES_PASSWORD: cafe
+      POSTGRES_DB: cafe_luvrs
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cafe -d cafe_luvrs"]
+      interval: 2s
+      retries: 30
+volumes:
+  db:

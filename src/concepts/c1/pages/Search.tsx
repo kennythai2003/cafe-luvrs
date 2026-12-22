@@ -25,7 +25,7 @@ const PRICE_WORDS: Record<number, string> = { 1: "easy on the wallet", 2: "a tre
 
 export default function Search() {
   const s = useSearchState();
-  const { results, loading } = useCafeSearch(s.q, s.filters, s.city || undefined);
+  const { results, total, live, loading } = useCafeSearch(s.q, s.filters, s.city || undefined);
   const [tab, setTab] = useState<Group>("coffeeTypes");
   const current = TABS.find((t) => t.key === tab)!;
   const active = (k: Group, v: string | number) => (s.filters[k] as Array<string | number>).includes(v);
@@ -154,7 +154,7 @@ export default function Search() {
       <section aria-labelledby="cj-results" className="mt-8">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2 border-b border-(--ink-2)/70 pb-2">
           <h2 id="cj-results" className="font-journal text-[20px] text-(--ink)" aria-live="polite">
-            {loading ? "turning pages…" : `${results.length} ${results.length === 1 ? "entry" : "entries"}`}
+            {loading ? "turning pages…" : `${total} ${total === 1 ? "entry" : "entries"}`}
           </h2>
           {chips.length > 0 && (
             <ul className="flex flex-wrap gap-1.5" aria-label="active filters">
@@ -198,7 +198,13 @@ export default function Search() {
                 </div>
               }
             >
-              try fewer filters, another city, or a drink like <Hand className="text-[20px]">cortado</Hand> or <Hand className="text-[20px]">matcha</Hand>.
+              {live && s.activeCount > 0 ? (
+                "nobody has told us the hours, prices or feeling of real shops yet."
+              ) : (
+                <>
+                  try fewer filters, another city, or a street like <Hand className="text-[20px]">valencia</Hand>.
+                </>
+              )}
             </EmptyPage>
           ) : (
             results.map((c) => <IndexEntry key={c.id} cafe={c} />)

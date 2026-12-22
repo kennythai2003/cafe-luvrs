@@ -39,16 +39,18 @@ export interface Cafe {
   city: string;
   address: string;
   coords: { lat: number; lng: number };
-  price: Price;
+  price: Price | null; // null = nobody has told us yet
   coffeeTypes: CoffeeType[];
   atmosphere: Atmosphere[];
   amenities: Amenity[];
   tags: string[];
   photos: Photo[];
-  hours: Hours;
+  hours: Hours; // empty = not known yet
   menu: MenuSection[];
   roaster?: string;
   founded?: number;
+  website?: string;
+  phone?: string;
 }
 
 export interface User {

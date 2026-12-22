@@ -90,7 +90,7 @@ function Spread({ cafe }: { cafe: CafeT }) {
                 <Hand className="mt-2 block text-[21px]">nobody's written it down yet</Hand>
               )}
             </div>
-            <div>
+            <div hidden={!cafe.atmosphere.length && !s.vibes.length}>
               <p className="font-journal text-[13px] tracking-[0.12em] text-(--muted)">the feeling</p>
               <ul className="mt-3 flex flex-wrap gap-1.5">
                 {[...cafe.atmosphere, ...s.vibes.filter((v) => !cafe.atmosphere.includes(v as never))].slice(0, 7).map((v, i) => (
@@ -119,7 +119,7 @@ function Spread({ cafe }: { cafe: CafeT }) {
             </div>
           )}
 
-          <MenuCard cafe={cafe} />
+          {cafe.menu.length > 0 && <MenuCard cafe={cafe} />}
 
           {/* entries */}
           <section aria-labelledby="cj-entries" className="mt-16">
@@ -186,7 +186,7 @@ function Spread({ cafe }: { cafe: CafeT }) {
                   hours <span className={`font-journal text-[13px] ${open.open ? "text-(--seal)" : "text-(--faint)"}`}>{open.label}</span>
                 </dt>
                 <dd className="mt-1">
-                  <table className="w-full font-journal text-[14px]">
+                  <table hidden={!cafe.hours.length} className="w-full font-journal text-[14px]">
                     <caption className="sr-only">opening hours</caption>
                     <tbody>
                       {[1, 2, 3, 4, 5, 6, 0].map((d) => {
@@ -206,7 +206,7 @@ function Spread({ cafe }: { cafe: CafeT }) {
                 </dd>
               </div>
               <div className="flex gap-8">
-                <div>
+                <div hidden={!cafe.price}>
                   <dt className="font-hand text-[19px] text-(--muted)">price</dt>
                   <dd className="font-journal text-(--ink-2)">{priceLabel(cafe.price)}</dd>
                 </div>
@@ -219,13 +219,26 @@ function Spread({ cafe }: { cafe: CafeT }) {
                   </div>
                 )}
               </div>
+              {(cafe.website || cafe.phone) && (
+                <div>
+                  <dt className="font-hand text-[19px] text-(--muted)">find them</dt>
+                  <dd className="flex flex-wrap gap-x-4 font-journal text-(--ink-2)">
+                    {cafe.website && (
+                      <a href={cafe.website} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-(--seal)">
+                        website
+                      </a>
+                    )}
+                    {cafe.phone && <a href={`tel:${cafe.phone}`}>{cafe.phone}</a>}
+                  </dd>
+                </div>
+              )}
               {cafe.roaster && (
                 <div>
                   <dt className="font-hand text-[19px] text-(--muted)">beans</dt>
                   <dd className="font-journal text-(--ink-2)">{cafe.roaster}</dd>
                 </div>
               )}
-              <div>
+              <div hidden={!cafe.amenities.length}>
                 <dt className="font-hand text-[19px] text-(--muted)">checked off</dt>
                 <dd>
                   <ul className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1">
