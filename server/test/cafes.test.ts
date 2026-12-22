@@ -1,4 +1,4 @@
-// Runs against the local database, so import San Francisco first.
+// Runs against the local database: import San Francisco or run `npm run seed:sample` first.
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import request from "supertest";
@@ -12,7 +12,7 @@ test("lists cafes with a total and honours limit", async () => {
   const { status, body } = await get("/api/cafes?city=san francisco&limit=5");
   assert.equal(status, 200);
   assert.equal(body.cafes.length, 5);
-  assert.ok(body.total > 1000);
+  assert.ok(body.total > 20);
   assert.ok(body.cafes.every((c: { metro: string }) => c.metro === "san francisco"));
 });
 

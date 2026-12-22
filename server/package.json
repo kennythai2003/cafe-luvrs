@@ -4,15 +4,17 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "db:up": "docker compose -f ../docker-compose.yml up -d --wait",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "db:up": "docker compose -f ../docker-compose.yml up -d --wait db",
     "db:migrate": "prisma migrate deploy",
     "db:generate": "prisma generate",
     "import:cafes": "tsx src/importCafes.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test test/*.test.ts"
+    "test": "tsx --test test/*.test.ts",
+    "seed:sample": "tsx src/seedSample.ts"
   },
   "dependencies": {
-    "@duckdb/node-api": "^2.0.1-r.2",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "better-auth": "^1.7.31",
@@ -22,6 +24,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@duckdb/node-api": "^2.0.1-r.2",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",

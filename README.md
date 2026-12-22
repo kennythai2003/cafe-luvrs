@@ -29,6 +29,10 @@ Google), saves, lists and reviews of real shops are kept in PostgreSQL, and revi
 create an OAuth web client with the redirect URI `http://localhost:5174/api/auth/callback/google` and put
 its id and secret in `server/.env`.
 
+**Production images.** `docker compose --profile full up -d --build` runs nginx in front of two copies of
+the API at http://localhost:8080. Every push runs the checks in `.github/workflows/ci.yml`. The AWS setup is
+in [`infra/aws`](infra/aws/README.md).
+
 | Route | What it is |
 | --- | --- |
 | `/` | the app |

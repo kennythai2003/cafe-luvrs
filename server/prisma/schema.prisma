@@ -20,6 +20,8 @@ model Cafe {
   postcode     String?
   website      String?
   phone        String?
+  searchText   String                                @default(dbgenerated()) @map("search_text")
+  browseRank   Float                                 @default(0) @map("browse_rank")
   location     Unsupported("geography(Point, 4326)")
   createdAt    DateTime                              @default(now()) @map("created_at") @db.Timestamptz
   updatedAt    DateTime                              @default(now()) @map("updated_at") @db.Timestamptz
@@ -28,7 +30,9 @@ model Cafe {
   listedIn     CollectionItem[]
   reviews      Review[]
 
-  @@index([metro], map: "cafes_metro_idx")
+  @@index([browseRank(sort: Desc), id], map: "cafes_browse_idx")
+  @@index([metro, browseRank(sort: Desc), id], map: "cafes_metro_browse_idx")
+  @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin, map: "cafes_search_text_idx")
   @@index([location], type: Gist, map: "cafes_location_idx")
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "cafes_name_trgm_idx")
   @@map("cafes")

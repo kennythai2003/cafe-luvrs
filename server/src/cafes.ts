@@ -50,29 +50,26 @@ cafes.get("/", async (req, res) => {
   const where = [Prisma.sql`TRUE`];
   if (city) where.push(Prisma.sql`c.metro = ${city}`);
   if (ids) where.push(Prisma.sql`c.id = ANY(${ids}::uuid[])`);
-  if (q) {
-    // every word must appear somewhere, or the name must be a close misspelling
-    const words = q.split(/\s+/).map(
-      (w) => Prisma.sql`concat_ws(' ', c.name, c.address, c.city, replace(c.kind, '_', ' ')) ILIKE ${`%${escapeLike(w)}%`}`,
-    );
-    where.push(Prisma.sql`((${Prisma.join(words, " AND ")}) OR word_similarity(${q}, c.name) >= 0.5)`);
-  }
-  const filter = Prisma.join(where, " AND ");
-  // without a query or a place, show independent shops before chains. many chain listings have no
-  // brand, so a name used by several shops counts as one
-  const order = near
-    ? Prisma.sql`c.location <-> ST_MakePoint(${near[1]}, ${near[0]})::geography`
-    : q
-      ? Prisma.sql`similarity(c.name, ${q}) DESC`
-      : Prisma.sql`(c.brand IS NOT NULL OR c.name IN (SELECT name FROM cafes GROUP BY name HAVING count(*) > 3)), s.confidence DESC`;
 
-  const [rows, [{ total }]] = await Promise.all([
-    prisma.$queryRaw<CafeRow[]>`
-      SELECT ${COLUMNS} FROM cafes c JOIN cafe_sources s ON s.cafe_id = c.id AND s.is_primary
-      WHERE ${filter} ORDER BY ${order}, c.id LIMIT ${limit} OFFSET ${offset}`,
-    prisma.$queryRaw<[{ total: number }]>`SELECT count(*)::int AS total FROM cafes c WHERE ${filter}`,
-  ]);
-  res.json({ cafes: rows, total });
+  const page = async (matches: Prisma.Sql[]) => {
+    const filter = Prisma.join([...where, ...matches], " AND ");
+    const order = near
+      ? Prisma.sql`c.location <-> ST_MakePoint(${near[1]}, ${near[0]})::geography`
+      : q
+        ? Prisma.sql`similarity(c.name, ${q}) DESC`
+        : Prisma.sql`c.browse_rank DESC`;
+    const [rows, [{ total }]] = await Promise.all([
+      prisma.$queryRaw<CafeRow[]>`SELECT ${COLUMNS} FROM cafes c WHERE ${filter} ORDER BY ${order}, c.id LIMIT ${limit} OFFSET ${offset}`,
+      prisma.$queryRaw<[{ total: number }]>`SELECT count(*)::int AS total FROM cafes c WHERE ${filter}`,
+    ]);
+    return { cafes: rows, total };
+  };
+
+  // every word must appear somewhere in the name, street, city or kind
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const exact = await page(words.map((w) => Prisma.sql`c.search_text LIKE ${`%${escapeLike(w)}%`}`));
+  // only when nothing matches is it worth scanning for a misspelt name
+  res.json(exact.total || !q ? exact : await page([Prisma.sql`word_similarity(${q}, c.name) >= 0.5`]));
 });
 
 cafes.get("/:id", async (req, res) => {

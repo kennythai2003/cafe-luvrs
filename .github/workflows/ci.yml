@@ -1,0 +1,68 @@
+name: ci
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: server }
+    services:
+      db:
+        image: imresamu/postgis:17-3.5
+        env: { POSTGRES_USER: cafe, POSTGRES_PASSWORD: cafe, POSTGRES_DB: cafe_luvrs }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U cafe" --health-interval 2s --health-retries 30
+    env:
+      DATABASE_URL: postgresql://cafe:cafe@localhost:5432/cafe_luvrs
+      BETTER_AUTH_URL: http://localhost:5174
+      BETTER_AUTH_SECRET: only-used-by-throwaway-test-databases
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm, cache-dependency-path: server/package-lock.json }
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run typecheck
+      - run: npm run db:migrate
+      - run: npm run seed:sample
+      - run: npm test
+
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --target api server
+      - run: docker build --target jobs server
+
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: infra/aws }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with: { terraform_version: "~1.14" }
+      - run: terraform fmt -check
+      - run: terraform init -backend=false
+      - run: terraform validate
+      - run: terraform test
