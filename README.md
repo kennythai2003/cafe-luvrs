@@ -1,14 +1,76 @@
 # cafe luvrs
 
-Find, save and write about coffee shops: list-first like Beli, kept like a journal. React + TypeScript on
-the front, Express + PostgreSQL/PostGIS behind it, with real shops from open data.
+[![ci](https://github.com/kennythai2003/cafe-luvrs/actions/workflows/ci.yml/badge.svg)](https://github.com/kennythai2003/cafe-luvrs/actions/workflows/ci.yml)
 
-The app is at `/` (`src/luvrs/`). It combines two of five earlier design concepts: the structure of
-concept 2 and the ink-and-paper look of concept 1. All five are still at `/concepts`.
+Find, save and review coffee shops. List-first like Beli, kept like a journal, with about 16,900 real cafes
+and bakeries in San Francisco, Los Angeles and New York.
+
+**Stack:** React, TypeScript, Tailwind · Node, Express, Prisma · PostgreSQL + PostGIS · OAuth 2.0 (Google) ·
+Docker, nginx · GitHub Actions · Terraform for AWS
+
+![Home page](docs/images/home.jpg)
+
+| Search real shops | Shop page | On a phone |
+| --- | --- | --- |
+| ![Search results for tartine in San Francisco](docs/images/search.jpg) | ![A sample shop page with hours and stamped vibe words](docs/images/cafe.jpg) | <img src="docs/images/phone-cafe.jpg" width="220" alt="The same shop page on a phone"> |
+
+The home and shop pages above show the demo's fictional sample data; search shows real shops.
+
+## What it does
+
+- **Search** by name, street, city or kind, with typo-tolerant names ("tartne" still finds Tart to Tart).
+- **Accounts** with Google or email. Saves, lists and reviews live in PostgreSQL; reviews are public, emails never are.
+- **Demo mode** for anyone signed out, kept entirely in the browser.
+- **Repeatable imports** from [Overture Maps](https://overturemaps.org) open data that merge duplicate listings and
+  add nothing when run twice.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  browser([Browser]) --> cdn[CloudFront]
+  cdn -->|web app| s3[(S3)]
+  cdn -->|"/api/*"| lb[Private load balancer]
+  subgraph vpc [VPC]
+    lb --> api1[API copy 1<br/>ECS Fargate]
+    lb --> api2[API copy 2<br/>ECS Fargate]
+    api1 & api2 --> db[(PostgreSQL + PostGIS<br/>RDS)]
+    job[Import job] --> db
+  end
+  overture[(Overture Maps<br/>open data)] --> job
+  api1 & api2 <-->|OAuth| google[Google]
+```
+
+This is the high-availability setup in [`infra/aws`](infra/aws/README.md); the default runs one API copy to
+save money. The Terraform is tested against a mocked AWS and **has not been deployed yet**. Locally, nginx
+plays the part of CloudFront and the load balancer, in front of the same API image.
+
+Decisions worth explaining:
+
+- **PostgreSQL for everything.** The data is relational, PostGIS sorts by distance, and trigram indexes handle
+  search. There is no cache or search cluster because the measurements below did not call for one.
+- **The API is stateless.** Sessions are in the database, so any copy can answer any request.
+- **Writes are idempotent.** The client picks ids and uses `PUT`, so a retry cannot create a second review.
+- **Accounts are not linked by email.** Emails are not verified yet, so joining a password account to a Google
+  one could hand it to whoever registered the address first.
+
+## Performance
+
+Two API copies behind nginx on one laptop, with a mix of shop pages, searches, city browsing and distance sorting:
+
+| | Before | After |
+| --- | --- | --- |
+| p99 latency at 100 requests/s | 1,070 ms | 45 to 135 ms |
+| Peak throughput | not measured | about 1,800 to 3,000 requests/s |
+| Failed requests when an API copy is killed | 20 | 0 |
+
+Ranges cover separate runs. Search used to scan every cafe; a generated text column with a trigram index and a
+composite index for browsing fixed that. The failed requests went away once nginx gave up on a dead copy
+after one second and retried the other. The test is [`infra/load/load.mjs`](infra/load/load.mjs).
 
 ## Run it
 
-Needs Node and Docker Desktop.
+Needs Node 26 and Docker Desktop.
 
 ```bash
 npm install && npm --prefix server install
@@ -17,66 +79,31 @@ npm --prefix server run db:up          # postgres + postgis in docker
 npm --prefix server run db:migrate
 npm --prefix server run db:generate
 npm --prefix server run import:cafes -- "San Francisco"   # also "Los Angeles", "New York"
-npm run dev                            # web + api together
+npm run dev                            # web + api at http://localhost:5174
 npm --prefix server test               # api tests, against the local database
 ```
 
-Shop search and shop pages use real data from [Overture Maps](https://overturemaps.org) through the
-Express API in `server/`. If the API is not running, search shows the fictional sample cafes instead.
+For Google sign-in, create an OAuth web client with the redirect URI
+`http://localhost:5174/api/auth/callback/google` and put its id and secret in `server/.env`.
 
-**Accounts.** Signed out, you are in a demo that lives in this browser. Signed in (email and password, or
-Google), saves, lists and reviews of real shops are kept in PostgreSQL, and reviews are public. For Google,
-create an OAuth web client with the redirect URI `http://localhost:5174/api/auth/callback/google` and put
-its id and secret in `server/.env`.
+To run the production images at http://localhost:8080: `docker compose --profile full up -d --build`
 
-**Production images.** `docker compose --profile full up -d --build` runs nginx in front of two copies of
-the API at http://localhost:8080. Every push runs the checks in `.github/workflows/ci.yml`. The AWS setup is
-in [`infra/aws`](infra/aws/README.md).
+Every push lints and builds the web app, tests the API against a real PostgreSQL, builds the images and
+validates the Terraform.
 
-| Route | What it is |
-| --- | --- |
-| `/` | the app |
-| `/concepts` | design gallery: previews, rationale and deep links for all five concepts |
-| `/concept/1` | cafe journal: editorial ink-and-paper diary, sumi-e paintings (anidoodle) |
-| `/concept/2` | modern specialty: minimal, typography-led, beli-like lists |
-| `/concept/3` | playful community: stickers, colour, bouncy interactions |
-| `/concept/4` | visual discovery: image-first masonry and lightbox, broken-colour oil paintings (anidoodle) |
-| `/concept/5` | social coffee club: dark, feed-first, friends as the algorithm |
-
-Every concept supports the same routes (`search`, `cafe/:id`, `cafe/:id/review`, `saved`,
-`collections/:id`, `people/:id`, `me`). The dark bar above each concept jumps to **the same page in
-another concept**, which makes side-by-side comparison quick.
-
-Demo state (saves, collections, reviews, follows) lives in `localStorage` and is shared by all
-concepts. "reset demo data" on the gallery page restores the seed.
-
-## Structure
+## Where things are
 
 ```
-src/
-  types/        domain types (Cafe, Review, User, Collection, Filters...), API-shaped
-  data/         fictional cafes, users, reviews, collections; verified Unsplash photos
-  lib/          api.ts (client for the Express API), search.ts, format.ts, storage.ts
-  store/        AppStore (reducer + localStorage), headless Toasts
-  hooks/        useCafeSearch/useCafe, selectors (feed, summaries, taste profile), forms
-  components/   shared, style-agnostic pieces (Img, ConceptBar, ScrollToTop)
-  art/          code-drawn illustrations: anidoodle's sumi-e and broken-colour kits (vendored,
-                Apache-2.0) plus the coffee scenes and an <ArtCanvas> runtime
-  concepts/     c1..c5: each a self-contained mini app with its own layout, pages and components
-  pages/        Gallery, NotFound, ArtLab (dev-only page at /art-lab)
-docs/CONCEPT_BRIEF.md   the shared contract every concept was built against
+src/luvrs/      the web app: pages, phone layout, journal styling
+src/lib, store  api client; app state that syncs to the account
+src/concepts/   the five earlier designs, see docs/CONCEPTS.md
+server/         Express API, Prisma schema and migrations, import job, tests
+infra/aws/      Terraform      infra/local/  nginx      infra/load/  load test
 ```
 
-### Ready for the real API
+## Not done yet
 
-`src/lib/api.ts` names each mock after the endpoint it becomes (`GET /api/cafes`, `GET /api/cafes/:id`,
-...). Store actions document their future writes (`POST /api/cafes/:id/reviews`,
-`PATCH /api/reviews/:id`, `POST /api/users/:id/follow`, ...). Swapping the mock bodies for `fetch`
-calls against an Express + TypeScript server leaves the hooks and the concepts untouched.
+- Opening hours, prices, menus and photos of real shops: the open data does not include them.
+- Password reset, email verification, photo uploads and following real people.
 
-## Notes
-
-- All UI copy is lowercase by design (also enforced with a CSS safety net).
-- Photo uploads, maps, link sharing and comments are simulated and labelled as demo features.
-- The paintings draw themselves the first time they appear, then load from cache. With
-  `prefers-reduced-motion` they appear finished.
+Cafe data © [Overture Maps Foundation](https://docs.overturemaps.org/attribution/) and its sources. Sample photos from Unsplash.
