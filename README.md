@@ -24,7 +24,7 @@ The home and shop pages above show the demo's fictional sample data; search show
 
 - **Search** by name, street, city or kind, with typo-tolerant names ("tartne" still finds Tart to Tart).
 - **Accounts** with Google or email. Saves, lists and reviews live in PostgreSQL; reviews are public, emails never are.
-- **A phone app** (tested on iPhone; Android is configured but untested) on the same accounts, with cafes sorted by distance from you.
+- **A phone app** (tested in the iPhone simulator; Android is configured but untested) on the same accounts, with cafes sorted by distance from you.
 - **Demo mode** for anyone signed out, kept entirely in the browser.
 - **Repeatable imports** from [Overture Maps](https://overturemaps.org) open data that merge duplicate listings and
   add nothing when run twice.
