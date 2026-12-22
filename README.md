@@ -1,7 +1,10 @@
-# cafe luvrs · five frontend concepts
+# cafe luvrs
 
-A cafe discovery and review community, prototyped five ways. One React app, five independently
-routed concepts, one shared data layer, and an Express + PostgreSQL API for real shops.
+Find, save and write about coffee shops: list-first like Beli, kept like a journal. React + TypeScript on
+the front, Express + PostgreSQL/PostGIS behind it, with real shops from open data.
+
+The app is at `/` (`src/luvrs/`). It combines two of five earlier design concepts: the structure of
+concept 2 and the ink-and-paper look of concept 1. All five are still at `/concepts`.
 
 ## Run it
 
@@ -9,7 +12,7 @@ Needs Node and Docker Desktop.
 
 ```bash
 npm install && npm --prefix server install
-cp server/.env.example server/.env
+cp server/.env.example server/.env     # then set BETTER_AUTH_SECRET
 npm --prefix server run db:up          # postgres + postgis in docker
 npm --prefix server run db:migrate
 npm --prefix server run db:generate
@@ -19,12 +22,17 @@ npm --prefix server test               # api tests, against the local database
 ```
 
 Shop search and shop pages use real data from [Overture Maps](https://overturemaps.org) through the
-Express API in `server/`. People, reviews, saves and lists are still sample data in the browser. If the
-API is not running, search shows the fictional sample cafes instead.
+Express API in `server/`. If the API is not running, search shows the fictional sample cafes instead.
+
+**Accounts.** Signed out, you are in a demo that lives in this browser. Signed in (email and password, or
+Google), saves, lists and reviews of real shops are kept in PostgreSQL, and reviews are public. For Google,
+create an OAuth web client with the redirect URI `http://localhost:5174/api/auth/callback/google` and put
+its id and secret in `server/.env`.
 
 | Route | What it is |
 | --- | --- |
-| `/` | design gallery: previews, rationale and deep links for all five concepts |
+| `/` | the app |
+| `/concepts` | design gallery: previews, rationale and deep links for all five concepts |
 | `/concept/1` | cafe journal: editorial ink-and-paper diary, sumi-e paintings (anidoodle) |
 | `/concept/2` | modern specialty: minimal, typography-led, beli-like lists |
 | `/concept/3` | playful community: stickers, colour, bouncy interactions |

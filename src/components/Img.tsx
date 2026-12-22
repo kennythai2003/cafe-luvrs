@@ -23,6 +23,7 @@ export function Img({ src, w, h, alt, className = "", placeholder = "rgba(120,10
       alt={alt}
       loading="lazy"
       decoding="async"
+      referrerPolicy="no-referrer"
       onLoad={() => setState("ok")}
       onError={() => setState("error")}
       className={`${className} transition-opacity duration-500 ${state === "ok" ? "opacity-100" : "opacity-0"}`}

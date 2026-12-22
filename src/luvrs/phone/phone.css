@@ -1,0 +1,77 @@
+/* phone app: motion + list mechanics. everything is scoped under .lvp so the tablet /
+   desktop layout is untouched. motion is 150-200ms, ease-out. */
+.lvp {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+.lvp ::selection {
+  background: rgba(184,53,43,0.15);
+}
+
+@keyframes lvp-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lvp-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes lvp-push {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lvp-pop {
+  0% { transform: scale(0.7); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+@keyframes lvp-toast {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.lvp-in { animation: lvp-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.lvp-fade { animation: lvp-fade 0.15s ease-out both; }
+.lvp-push { animation: lvp-push 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@keyframes lvp-back {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: none; }
+}
+.lvp-back { animation: lvp-back 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.lvp-pop { animation: lvp-pop 0.2s ease-out; }
+.lvp-toast { animation: lvp-toast 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* pressed state for buttons: a quick, small scale */
+.lvp-press {
+  transition: transform 0.15s ease-out, opacity 0.15s ease-out, background-color 0.15s ease-out, color 0.15s ease-out, border-color 0.15s ease-out;
+}
+.lvp-press:active { transform: scale(0.97); }
+.lvp-press:disabled { opacity: 0.4; pointer-events: none; }
+
+/* plain lists: the hairline under the text column disappears on the last row */
+.lvp-list > li:last-child .lvp-sep { border-bottom-color: transparent; }
+
+/* ios inset grouped lists: white card, hairlines inset to the text column */
+.lvp-group > * { position: relative; }
+.lvp-group > *:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: var(--lvp-inset, 16px);
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--rule);
+  pointer-events: none;
+}
+
+/* the hours disclosure chevron */
+.lvp-chev { transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
+[aria-expanded="true"] .lvp-chev { transform: rotate(90deg); }
+
+/* search field: native clear button off, we draw our own */
+.lvp input[type="search"]::-webkit-search-cancel-button,
+.lvp input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+
+/* photo pager */
+.lvp-pager { scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.lvp-pager::-webkit-scrollbar { display: none; }
+.lvp-pager > * { scroll-snap-align: center; scroll-snap-stop: always; }

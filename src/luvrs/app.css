@@ -1,0 +1,58 @@
+/* cafe luvrs: ink on paper. tokens sit on .lv-root, which the layout, the phone shell and every
+   portalled sheet carry. */
+.lv-root {
+  --paper: #f3ede0;
+  --paper-hi: #f8f4ea;
+  --paper-lo: #ebe3d3;
+  --ink: #2b1d16;
+  --ink-2: #3b2a20;
+  --muted: #7d5137;
+  --faint: #85705b;
+  --seal: #b8352b;
+  --gold: #e9c58f;
+  --danger: #9b2c2c;
+  --danger-2: #7a2323;
+  --danger-wash: #f3dfd6;
+  --rule: #d8cbb3;
+  --rule-2: #bfae92;
+  --ring: #3b2a20;
+  --sk-a: #e7ddca;
+  --sk-b: #f4eee2;
+}
+
+/* a hand-drawn brush underline */
+.lv-brush {
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'><path d='M3 6 C 45 2, 110 9, 197 4' stroke='%23b8352b' stroke-opacity='.8' stroke-width='2.4' fill='none' stroke-linecap='round'/></svg>") left bottom / 100% 0.38em no-repeat;
+  padding-bottom: 0.16em;
+}
+
+.lv-dropcap::first-letter {
+  float: left;
+  font-size: 3.6em;
+  line-height: 0.8;
+  padding: 0.08em 0.12em 0 0;
+  color: var(--seal);
+  font-weight: 500;
+}
+
+/* dotted leaders on the menu card */
+.lv-leader {
+  flex: 1 1 1rem;
+  min-width: 1rem;
+  border-bottom: 2px dotted var(--rule-2);
+  margin: 0 0.5rem;
+  transform: translateY(-0.32em);
+}
+
+.lv-card {
+  background: var(--paper-hi);
+  box-shadow: 0 1px 0 rgba(59, 42, 32, 0.08), 0 10px 24px -18px rgba(59, 42, 32, 0.45);
+}
+
+/* paintings bring their own paper: brighten it to white so only the ink multiplies onto the page */
+.lv-painting {
+  filter: brightness(1.22);
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  mask-composite: intersect;
+}

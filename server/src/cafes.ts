@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "./db.js";
 import { Prisma } from "./generated/client.js";
+import { publicUser, reviewJson } from "./reviews.js";
 
 export interface CafeRow {
   id: string;
@@ -57,12 +58,13 @@ cafes.get("/", async (req, res) => {
     where.push(Prisma.sql`((${Prisma.join(words, " AND ")}) OR word_similarity(${q}, c.name) >= 0.5)`);
   }
   const filter = Prisma.join(where, " AND ");
-  // without a query or a place, show independent shops before chains
+  // without a query or a place, show independent shops before chains. many chain listings have no
+  // brand, so a name used by several shops counts as one
   const order = near
     ? Prisma.sql`c.location <-> ST_MakePoint(${near[1]}, ${near[0]})::geography`
     : q
       ? Prisma.sql`similarity(c.name, ${q}) DESC`
-      : Prisma.sql`(c.brand IS NOT NULL), s.confidence DESC`;
+      : Prisma.sql`(c.brand IS NOT NULL OR c.name IN (SELECT name FROM cafes GROUP BY name HAVING count(*) > 3)), s.confidence DESC`;
 
   const [rows, [{ total }]] = await Promise.all([
     prisma.$queryRaw<CafeRow[]>`
@@ -81,4 +83,14 @@ cafes.get("/:id", async (req, res) => {
     return;
   }
   res.json(row);
+});
+
+cafes.get("/:id/reviews", async (req, res) => {
+  const reviews = await prisma.review.findMany({
+    where: { cafeId: z.uuid().parse(req.params.id) },
+    include: { user: true },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+  });
+  res.json({ reviews: reviews.map((r) => ({ ...reviewJson(r), author: publicUser(r.user) })) });
 });

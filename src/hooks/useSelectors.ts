@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { CAFES } from "../data/cafes";
 import { SEED_FRIEND_SAVES } from "../data/collections";
-import { USERS } from "../data/users";
+import { ME_ID, USERS } from "../data/users";
 import { getCafe, getUser, isRealCafe } from "../lib/api";
 import { useStore } from "../store/AppStore";
 import type { ActivityItem, Cafe, Collection, ID, Review, User } from "../types";
@@ -121,7 +121,11 @@ export function useSocial(userId: ID | undefined) {
   const { state, meId } = useStore();
   return useMemo(() => {
     if (!userId) return { followers: [] as User[], following: [] as User[] };
-    const others = USERS.filter((u) => u.id !== userId && u.id !== meId);
+    // real accounts have no pretend followers
+    if (!USERS.some((u) => u.id === userId)) {
+      return { followers: [] as User[], following: userId === meId ? state.following.map((id) => getUser(id)!).filter(Boolean) : [] };
+    }
+    const others = USERS.filter((u) => u.id !== userId && u.id !== meId && u.id !== ME_ID);
     const pick = (salt: number) => others.filter((_, i) => (i * 7 + userId.length * 3 + salt) % 3 !== 0);
     if (userId === meId) {
       return { following: state.following.map((id) => getUser(id)!).filter(Boolean), followers: pick(1).slice(0, 5) };
@@ -137,7 +141,7 @@ export function useSuggestedPeople() {
   const { state, meId } = useStore();
   return useMemo(() => {
     const me = getUser(meId)!;
-    return USERS.filter((u) => u.id !== meId && !state.following.includes(u.id))
+    return USERS.filter((u) => u.id !== meId && u.id !== ME_ID && !state.following.includes(u.id))
       .map((u) => ({ user: u, shared: u.tasteTags.filter((t) => me.tasteTags.includes(t) || CAFES.some((c) => c.tags.includes(t))) }))
       .slice(0, 6);
   }, [state.following, meId]);

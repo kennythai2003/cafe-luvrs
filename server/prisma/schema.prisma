@@ -24,6 +24,9 @@ model Cafe {
   createdAt    DateTime                              @default(now()) @map("created_at") @db.Timestamptz
   updatedAt    DateTime                              @default(now()) @map("updated_at") @db.Timestamptz
   sources      CafeSource[]
+  saves        Save[]
+  listedIn     CollectionItem[]
+  reviews      Review[]
 
   @@index([metro], map: "cafes_metro_idx")
   @@index([location], type: Gist, map: "cafes_location_idx")
@@ -44,4 +47,134 @@ model CafeSource {
   @@id([source, sourceId])
   @@index([cafeId], map: "cafe_sources_cafe_id_idx")
   @@map("cafe_sources")
+}
+
+// ---- accounts: the shapes better-auth expects
+
+model User {
+  id            String       @id @db.Uuid
+  name          String
+  email         String       @unique
+  emailVerified Boolean      @default(false) @map("email_verified")
+  image         String?
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  sessions      Session[]
+  accounts      Account[]
+  saves         Save[]
+  collections   Collection[]
+  reviews       Review[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @db.Uuid
+  token     String   @unique
+  expiresAt DateTime @map("expires_at") @db.Timestamptz
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id @db.Uuid
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  userId                String    @map("user_id") @db.Uuid
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+// ---- what people do with cafes
+
+model Save {
+  userId  String   @map("user_id") @db.Uuid
+  cafeId  String   @map("cafe_id") @db.Uuid
+  savedAt DateTime @default(now()) @map("saved_at") @db.Timestamptz
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cafe    Cafe     @relation(fields: [cafeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, cafeId])
+  @@index([cafeId])
+  @@map("saves")
+}
+
+model Collection {
+  id          String           @id @db.Uuid
+  ownerId     String           @map("owner_id") @db.Uuid
+  name        String
+  description String           @default("")
+  emoji       String           @default("")
+  isPublic    Boolean          @default(true) @map("is_public")
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  owner       User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  items       CollectionItem[]
+
+  @@index([ownerId])
+  @@map("collections")
+}
+
+model CollectionItem {
+  collectionId String     @map("collection_id") @db.Uuid
+  cafeId       String     @map("cafe_id") @db.Uuid
+  position     Int
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  cafe         Cafe       @relation(fields: [cafeId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, cafeId])
+  @@index([cafeId])
+  @@map("collection_items")
+}
+
+// one review per person per cafe; editing replaces it
+model Review {
+  id             String    @id @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  cafeId         String    @map("cafe_id") @db.Uuid
+  text           String
+  favoriteDrink  String    @map("favorite_drink")
+  atmosphereNote String?   @map("atmosphere_note")
+  recommendation String?
+  rating         Int?      @db.SmallInt
+  vibes          String[]
+  photos         Json      @default("[]")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  editedAt       DateTime? @map("edited_at") @db.Timestamptz
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cafe           Cafe      @relation(fields: [cafeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, cafeId])
+  @@index([cafeId, createdAt])
+  @@map("reviews")
 }

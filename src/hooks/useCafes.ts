@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { CAFES } from "../data/cafes";
-import { fetchCafe, fetchCafes, type CafeResults } from "../lib/api";
+import { fetchCafe, fetchCafeReviews, fetchCafes, isRealCafe, type CafeResults } from "../lib/api";
 import { EMPTY_FILTERS, suggest } from "../lib/search";
+import { useStore } from "../store/AppStore";
 import type { Cafe, Filters } from "../types";
 import { useSavedCafes } from "./useSelectors";
 
@@ -35,6 +36,7 @@ export function useCafeSearch(q: string, filters: Filters, city?: string, deboun
 }
 
 export function useCafe(idOrSlug: string | undefined) {
+  const { addReviews } = useStore();
   const [cafe, setCafe] = useState<Cafe | null>(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
@@ -45,6 +47,11 @@ export function useCafe(idOrSlug: string | undefined) {
       setLoading(false);
       return;
     }
+    if (isRealCafe(idOrSlug)) {
+      fetchCafeReviews(idOrSlug)
+        .then((rs) => alive && addReviews(rs))
+        .catch((error) => console.warn("could not load reviews", error));
+    }
     fetchCafe(idOrSlug).then((c) => {
       if (!alive) return;
       setCafe(c);
@@ -53,7 +60,7 @@ export function useCafe(idOrSlug: string | undefined) {
     return () => {
       alive = false;
     };
-  }, [idOrSlug]);
+  }, [idOrSlug, addReviews]);
   return { cafe, loading, notFound: !loading && !cafe };
 }
 

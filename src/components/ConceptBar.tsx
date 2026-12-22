@@ -49,7 +49,7 @@ export function ConceptBar({ current }: { current: number }) {
             ))}
           </ul>
           <div className="px-5 pb-[calc(16px+env(safe-area-inset-bottom))]">
-            <Link to="/" onClick={() => setOpen(false)} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#16120f] font-sans text-[15px] font-semibold text-white active:opacity-80">
+            <Link to="/concepts" onClick={() => setOpen(false)} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#16120f] font-sans text-[15px] font-semibold text-white active:opacity-80">
               <LayoutGrid size={16} aria-hidden /> all concepts
             </Link>
           </div>
@@ -60,7 +60,7 @@ export function ConceptBar({ current }: { current: number }) {
   return (
     <div className="relative z-[60] bg-[#16120f] font-sans text-[12px] text-white/75">
       <div className="mx-auto flex h-9 max-w-[1400px] items-center gap-3 px-4">
-        <Link to="/" className="inline-flex items-center gap-1.5 rounded px-1.5 py-1 hover:text-white" style={{ ["--ring" as string]: "#fff" }}>
+        <Link to="/concepts" className="inline-flex items-center gap-1.5 rounded px-1.5 py-1 hover:text-white" style={{ ["--ring" as string]: "#fff" }}>
           <LayoutGrid size={14} aria-hidden />
           <span>all concepts</span>
         </Link>

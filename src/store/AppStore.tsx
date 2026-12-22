@@ -1,12 +1,16 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { SEED_COLLECTIONS, SEED_SAVED } from "../data/collections";
 import { SEED_REVIEWS } from "../data/reviews";
 import { ME_ID, SEED_FOLLOWING } from "../data/users";
+import { isRealCafe, send, type AccountData } from "../lib/api";
 import { storage } from "../lib/storage";
-import type { Collection, ID, Review } from "../types";
+import type { Collection, ID, Review, User } from "../types";
 
 // One store for every concept, so a cafe saved in concept 1 is saved in concept 4 too:
 // that makes side-by-side comparison honest. Persisted to localStorage under one key.
+//
+// With an `account`, the same state belongs to a signed-in person: anything about a real cafe is also
+// written to the database, and the database wins on load.
 
 export const STORE_KEY = "cafe-luvrs:demo:v1";
 
@@ -24,7 +28,55 @@ const seed = (): DemoState => ({
   following: SEED_FOLLOWING,
 });
 
+const seedForAccount = (): DemoState => ({
+  saved: {},
+  collections: SEED_COLLECTIONS.filter((c) => c.ownerId !== ME_ID),
+  reviews: SEED_REVIEWS.filter((r) => r.userId !== ME_ID),
+  following: [],
+});
+
+const accountKey = (id: ID) => `cafe-luvrs:account:${id}`;
+
+/** the database decides everything about real cafes; saves of sample cafes only exist in this browser */
+function withAccount(local: DemoState, a: AccountData): DemoState {
+  const mine = a.user.id;
+  const sampleIds = (id: ID) => local.collections.find((c) => c.id === id)?.cafeIds.filter((c) => !isRealCafe(c)) ?? [];
+  return {
+    following: local.following,
+    saved: { ...Object.fromEntries(Object.entries(local.saved).filter(([id]) => !isRealCafe(id))), ...a.saved },
+    collections: [...a.collections.map((c) => ({ ...c, cafeIds: [...c.cafeIds, ...sampleIds(c.id)] })), ...local.collections.filter((c) => c.ownerId !== mine)],
+    reviews: [...a.reviews, ...local.reviews.filter((r) => !(r.userId === mine && isRealCafe(r.cafeId)))],
+  };
+}
+
+/** the requests that bring the database from `prev` to `next` */
+function changes(prev: DemoState, next: DemoState, mine: ID): Array<() => Promise<unknown>> {
+  const out: Array<() => Promise<unknown>> = [];
+  const put = (path: string, body?: unknown) => out.push(() => send("PUT", `/api/me/${path}`, body));
+  const del = (path: string) => out.push(() => send("DELETE", `/api/me/${path}`));
+
+  for (const id of Object.keys(next.saved)) if (isRealCafe(id) && !prev.saved[id]) put(`saved/${id}`);
+  for (const id of Object.keys(prev.saved)) if (isRealCafe(id) && !next.saved[id]) del(`saved/${id}`);
+
+  const lists = (s: DemoState) => s.collections.filter((c) => c.ownerId === mine);
+  for (const c of lists(prev)) if (!next.collections.some((x) => x.id === c.id)) del(`collections/${c.id}`);
+  for (const c of lists(next)) {
+    if (prev.collections.includes(c)) continue;
+    put(`collections/${c.id}`, { name: c.name, description: c.description, emoji: c.emoji, isPublic: c.isPublic, cafeIds: c.cafeIds.filter(isRealCafe) });
+  }
+
+  const reviews = (s: DemoState) => s.reviews.filter((r) => r.userId === mine && isRealCafe(r.cafeId));
+  for (const r of reviews(prev)) if (!next.reviews.some((x) => x.id === r.id)) del(`reviews/${r.id}`);
+  for (const r of reviews(next)) {
+    if (prev.reviews.includes(r)) continue;
+    const { cafeId, text, favoriteDrink, atmosphereNote, recommendation, rating, vibes, photos } = r;
+    put(`reviews/${r.id}`, { cafeId, text, favoriteDrink, atmosphereNote, recommendation, rating, vibes, photos });
+  }
+  return out;
+}
+
 type Action =
+  | { type: "replace"; state: DemoState }
   | { type: "toggleSave"; cafeId: ID }
   | { type: "createCollection"; collection: Collection }
   | { type: "updateCollection"; id: ID; patch: Partial<Pick<Collection, "name" | "description" | "emoji" | "isPublic">> }
@@ -38,6 +90,8 @@ type Action =
 
 function reducer(s: DemoState, a: Action): DemoState {
   switch (a.type) {
+    case "replace":
+      return a.state;
     case "toggleSave": {
       const saved = { ...s.saved };
       if (saved[a.cafeId]) delete saved[a.cafeId];
@@ -73,7 +127,13 @@ function reducer(s: DemoState, a: Action): DemoState {
   }
 }
 
-const uid = (p: string) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+// crypto.randomUUID needs https; this also works over plain http on the local network
+const uid = () => {
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  return [...b].map((x, i) => ([4, 6, 8, 10].includes(i) ? "-" : "") + x.toString(16).padStart(2, "0")).join("");
+};
 
 export type ReviewDraft = Omit<Review, "id" | "userId" | "createdAt" | "updatedAt"> & { id?: ID };
 export type CollectionDraft = Pick<Collection, "name" | "description" | "emoji" | "isPublic"> & { cafeIds?: ID[] };
@@ -81,6 +141,10 @@ export type CollectionDraft = Pick<Collection, "name" | "description" | "emoji" 
 export interface StoreApi {
   state: DemoState;
   meId: ID;
+  /** the signed-in person, or null in the demo */
+  account: User | null;
+  /** other people's reviews from the database; shown, never stored */
+  addReviews: (reviews: Review[]) => void;
   isSaved: (cafeId: ID) => boolean;
   isFollowing: (userId: ID) => boolean;
   /** POST|DELETE /api/me/saved/:cafeId — returns the new saved state */
@@ -109,19 +173,55 @@ export interface StoreApi {
 
 const Ctx = createContext<StoreApi | null>(null);
 
-export function AppStoreProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, () => storage.get<DemoState>(STORE_KEY, seed()));
+export function AppStoreProvider({ children, account, onSyncError }: { children: ReactNode; account?: AccountData; onSyncError?: () => void }) {
+  const meId = account?.user.id ?? ME_ID;
+  const key = account ? accountKey(meId) : STORE_KEY;
+  const [own, dispatch] = useReducer(reducer, undefined, () => (account ? withAccount(storage.get(key, seedForAccount()), account) : storage.get<DemoState>(key, seed())));
 
-  useEffect(() => storage.set(STORE_KEY, state), [state]);
+  useEffect(() => storage.set(key, own), [key, own]);
+
+  // what the database already has; everything after it still has to be sent
+  const synced = useRef(own);
+  const queue = useRef(Promise.resolve());
+  const seenAccount = useRef(account);
+  useEffect(() => {
+    if (!account) return;
+    if (seenAccount.current !== account) {
+      // reloaded after a failed write: take the database's version
+      seenAccount.current = account;
+      synced.current = withAccount(own, account);
+      dispatch({ type: "replace", state: synced.current });
+      return;
+    }
+    const work = changes(synced.current, own, meId);
+    synced.current = own;
+    if (!work.length) return;
+    // one at a time, so save then unsave arrive in that order
+    queue.current = queue.current.then(async () => {
+      try {
+        for (const run of work) await run();
+      } catch (error) {
+        console.warn("could not save to your account", error);
+        onSyncError?.();
+      }
+    });
+  }, [own, account, meId, onSyncError]);
+
+  const [community, setCommunity] = useState<Review[]>([]);
+  const addReviews = useCallback((rs: Review[]) => setCommunity((old) => [...old.filter((r) => !rs.some((x) => x.cafeId === r.cafeId || x.id === r.id)), ...rs]), []);
+  const state = useMemo(() => {
+    const others = community.filter((r) => r.userId !== meId && !own.reviews.some((x) => x.id === r.id));
+    return others.length ? { ...own, reviews: [...own.reviews, ...others] } : own;
+  }, [own, community, meId]);
 
   // keep tabs in sync: saving in one concept tab shows up in another
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === STORE_KEY) window.location.reload();
+      if (e.key === key) window.location.reload();
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, []);
+  }, [key]);
 
   const isSaved = useCallback((id: ID) => Boolean(state.saved[id]), [state.saved]);
   const isFollowing = useCallback((id: ID) => state.following.includes(id), [state.following]);
@@ -129,7 +229,9 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const api = useMemo<StoreApi>(
     () => ({
       state,
-      meId: ME_ID,
+      meId,
+      account: account?.user ?? null,
+      addReviews,
       isSaved,
       isFollowing,
       toggleSave: (cafeId) => {
@@ -137,7 +239,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         return !state.saved[cafeId];
       },
       createCollection: (d) => {
-        const c: Collection = { id: uid("col"), ownerId: ME_ID, cafeIds: d.cafeIds ?? [], createdAt: new Date().toISOString(), name: d.name, description: d.description, emoji: d.emoji, isPublic: d.isPublic };
+        const c: Collection = { id: uid(), ownerId: meId, cafeIds: d.cafeIds ?? [], createdAt: new Date().toISOString(), name: d.name, description: d.description, emoji: d.emoji, isPublic: d.isPublic };
         dispatch({ type: "createCollection", collection: c });
         return c;
       },
@@ -153,7 +255,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         const now = new Date().toISOString();
         const review: Review = prev
           ? { ...prev, ...d, id: prev.id, userId: prev.userId, createdAt: prev.createdAt, updatedAt: now }
-          : { ...d, id: uid("r"), userId: ME_ID, createdAt: now };
+          : { ...d, id: uid(), userId: meId, createdAt: now };
         dispatch({ type: "upsertReview", review });
         return review;
       },
@@ -166,7 +268,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       },
       resetDemo: () => dispatch({ type: "reset" }),
     }),
-    [state, isSaved, isFollowing],
+    [state, meId, account, addReviews, isSaved, isFollowing],
   );
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
