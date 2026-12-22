@@ -1,0 +1,160 @@
+/* concept 4 on phones: the native app kit themed as a painter's gallery app.
+   everything is scoped under .c4p (the AppShell root), which also carries .c4 for the tokens. */
+
+.c4p {
+  --app-bg: #f4efe6;
+  --app-fg: #24213a;
+  --app-muted: #57536f;
+  --app-bar-bg: rgba(244, 239, 230, 0.86);
+  --app-bar-border: rgba(36, 33, 58, 0.14);
+  --app-accent: #24213a;
+  --app-tab-inactive: rgba(87, 83, 111, 0.78);
+  --app-sheet-bg: #f4efe6;
+  --app-backdrop: rgba(36, 33, 58, 0.5);
+  --app-title-font: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --app-title-size: 40px;
+  --app-title-weight: 500;
+  --app-radius: 24px;
+  --app-seg-bg: #e6dccb;
+  --app-seg-on: #f9f6f0;
+  --app-press: rgba(36, 33, 58, 0.06);
+  --app-badge: #c64b4b;
+  --app-badge-fg: #fff;
+  /* slow, photographic easing */
+  --slow: cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+}
+
+.c4p .app-large-title {
+  font-style: italic;
+  letter-spacing: -0.01em;
+  padding-top: 2px;
+}
+.c4p .app-bar__title {
+  font-family: "Cormorant Garamond", ui-serif, Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 21px;
+}
+.c4p .app-seg__opt {
+  font-size: 13px;
+}
+.c4p .app-tab {
+  font-size: 10.5px;
+}
+/* toasts must stay readable over the photo viewer and sheets */
+.c4p .app-toast-anchor {
+  z-index: 92;
+}
+/* the kit only lifts toasts over the tab bar: lift them over a detail screen's action bar too */
+.c4p:has(.app-actionbar) .app-toast-anchor {
+  bottom: calc(var(--app-safe-bottom) + 78px);
+}
+/* while the viewer or a sheet covers the bottom of the screen, labels hang from the top instead */
+.c4p:has(.c4p-viewer) .app-toast-anchor,
+.c4p:has(.app-sheet) .app-toast-anchor {
+  top: calc(var(--app-safe-top) + 58px);
+  bottom: auto;
+}
+
+/* the sticky strip under the app bar (search field, segmented control) */
+.c4p .p-sticky {
+  position: sticky;
+  top: calc(var(--app-safe-top) + var(--app-bar-h));
+  z-index: 30;
+  background: var(--app-bg);
+}
+
+/* pressed states: a slow photographic dip instead of a hover */
+.c4p .p-press {
+  transition: transform 0.35s var(--slow), opacity 0.35s var(--slow), background-color 0.2s ease;
+}
+.c4p .p-press:active {
+  transform: scale(0.975);
+  opacity: 0.88;
+}
+.c4p .p-photo img {
+  transition: transform 1.1s var(--slow), opacity 0.6s ease;
+}
+.c4p .p-photo:active img {
+  transform: scale(1.035);
+}
+
+/* the gallery label under a print */
+.c4p .p-label {
+  font-family: "Cormorant Garamond", ui-serif, Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* slow arrival for prints on the wall */
+@keyframes c4p-hang {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.c4p .p-hang {
+  animation: c4p-hang 0.7s var(--slow) both;
+}
+
+/* the photo viewer */
+@keyframes c4p-viewer-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.c4p-viewer {
+  animation: c4p-viewer-in 0.32s ease both;
+  touch-action: none;
+}
+.c4p-viewer .v-track {
+  transition: transform 0.5s var(--slow, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.c4p-viewer[data-dragging="true"] .v-track,
+.c4p-viewer[data-dragging="true"] .v-stage {
+  transition: none;
+}
+.c4p-viewer .v-stage {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+
+/* toasts: a gallery wall label rising in */
+@keyframes c4p-toast {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.c4p .p-toast {
+  animation: c4p-toast 0.45s var(--slow) both;
+}
+
+/* hours disclosure */
+.c4p .p-disclose {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s var(--slow);
+}
+.c4p .p-disclose[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.c4p .p-disclose > * {
+  overflow: hidden;
+}
+
+/* the raised centre button of the tab bar */
+.c4p .p-centre {
+  transition: scale 0.3s var(--slow), background-color 0.2s ease;
+}
+.c4p .p-centre:active {
+  scale: 0.92;
+  background-color: var(--violet);
+}
+
+/* menu leader dots */
+.c4p .p-leader {
+  flex: 1;
+  min-width: 14px;
+  border-bottom: 1px dotted rgba(36, 33, 58, 0.35);
+  transform: translateY(-5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c4p .p-photo:active img { transform: none; }
+}

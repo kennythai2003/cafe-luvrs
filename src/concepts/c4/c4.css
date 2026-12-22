@@ -1,0 +1,121 @@
+/* concept 4, visual discovery. everything is scoped under .c4 so no other concept is touched. */
+
+.c4 {
+  --linen: #f4efe6;
+  --linen-2: #ebe3d4;
+  --linen-3: #e2d8c6;
+  --ink: #24213a;
+  --ink-2: #57536f;
+  --violet: #4b4a8c;
+  --orange: #e98a4f;
+  --rose: #c64b4b;
+  --gold: #f2c46d;
+  --lilac: #a99bd8;
+  --sage: #7f9a6a;
+  --ring: #4b4a8c;
+  --sk-a: #e6dccb;
+  --sk-b: #efe8dc;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  background: var(--linen);
+  color: var(--ink);
+}
+
+/* photographic zoom: slow, subtle, only on hover-capable devices */
+.c4 .zoom img {
+  transition: transform 1.2s var(--ease), opacity 0.5s ease;
+}
+@media (hover: hover) {
+  .c4 .zoom:hover img,
+  .c4 .zoom:focus-within img {
+    transform: scale(1.03);
+  }
+}
+
+/* museum caption: always visible on touch, slides in on hover / keyboard focus elsewhere */
+.c4 .tile-cap {
+  transition: transform 0.45s var(--ease), opacity 0.3s ease;
+}
+.c4 .tile-act {
+  transition: opacity 0.25s ease;
+}
+@media (hover: hover) {
+  .c4 .tile .tile-cap {
+    transform: translateY(102%);
+    opacity: 0;
+  }
+  .c4 .tile:hover .tile-cap,
+  .c4 .tile:focus-within .tile-cap {
+    transform: none;
+    opacity: 1;
+  }
+  .c4 .tile .tile-act {
+    opacity: 0;
+  }
+  .c4 .tile:hover .tile-act,
+  .c4 .tile:focus-within .tile-act,
+  .c4 .tile .tile-act[aria-pressed="true"] {
+    opacity: 1;
+  }
+}
+
+/* masonry wall: css columns, tiles never split across columns */
+.c4 .wall {
+  column-gap: 12px;
+  columns: 2;
+}
+@media (min-width: 768px) {
+  .c4 .wall { columns: 3; column-gap: 16px; }
+}
+@media (min-width: 1280px) {
+  .c4 .wall { columns: 4; }
+}
+.c4 .wall > * {
+  break-inside: avoid;
+  margin-bottom: 12px;
+}
+@media (min-width: 768px) {
+  .c4 .wall > * { margin-bottom: 16px; }
+}
+
+/* lightbox transitions */
+@keyframes c4-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes c4-rise { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes c4-sheet { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes c4-drawer { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes c4-toast { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.c4-fade { animation: c4-fade 0.28s ease both; }
+.c4-rise { animation: c4-rise 0.42s var(--ease) both; }
+.c4-sheet { animation: c4-sheet 0.38s var(--ease) both; }
+@media (min-width: 640px) { .c4-sheet { animation: c4-rise 0.42s var(--ease) both; } }
+.c4-drawer { animation: c4-drawer 0.38s var(--ease) both; }
+.c4-toast { animation: c4-toast 0.34s var(--ease) both; }
+
+/* a photo pile: three prints dropped on the table */
+.c4 .pile > * {
+  transition: rotate 0.5s var(--ease), translate 0.5s var(--ease);
+}
+@media (hover: hover) {
+  .c4 .pile-host:hover .pile > :nth-child(1),
+  .c4 .pile-host:focus-visible .pile > :nth-child(1) { rotate: -11deg; translate: -10% 2%; }
+  .c4 .pile-host:hover .pile > :nth-child(2),
+  .c4 .pile-host:focus-visible .pile > :nth-child(2) { rotate: 10deg; translate: 10% 1%; }
+  .c4 .pile-host:hover .pile > :nth-child(3),
+  .c4 .pile-host:focus-visible .pile > :nth-child(3) { rotate: -1deg; translate: 0 -4%; }
+}
+
+/* menu leader dots, like a printed price list */
+.c4 .leader {
+  flex: 1;
+  border-bottom: 1px dotted color-mix(in srgb, var(--ink) 35%, transparent);
+  transform: translateY(-5px);
+  min-width: 16px;
+}
+
+.c4 ::selection {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c4 .zoom:hover img { transform: none; }
+}

@@ -1,32 +1,60 @@
-# React + TypeScript + Vite
+# cafe luvrs · five frontend concepts
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A cafe discovery and review community, prototyped five ways. One React app, five independently
+routed concepts, one shared mock-data layer. No backend yet.
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # typecheck + production build
+npm run preview    # serve the production build
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+| Route | What it is |
+| --- | --- |
+| `/` | design gallery: previews, rationale and deep links for all five concepts |
+| `/concept/1` | cafe journal: editorial ink-and-paper diary, sumi-e paintings (anidoodle) |
+| `/concept/2` | modern specialty: minimal, typography-led, beli-like lists |
+| `/concept/3` | playful community: stickers, colour, bouncy interactions |
+| `/concept/4` | visual discovery: image-first masonry and lightbox, broken-colour oil paintings (anidoodle) |
+| `/concept/5` | social coffee club: dark, feed-first, friends as the algorithm |
+
+Every concept supports the same routes (`search`, `cafe/:id`, `cafe/:id/review`, `saved`,
+`collections/:id`, `people/:id`, `me`). The dark bar above each concept jumps to **the same page in
+another concept**, which makes side-by-side comparison quick.
+
+Demo state (saves, collections, reviews, follows) lives in `localStorage` and is shared by all
+concepts. "reset demo data" on the gallery page restores the seed.
+
+## Structure
+
+```
+src/
+  types/        domain types (Cafe, Review, User, Collection, Filters...), API-shaped
+  data/         fictional cafes, users, reviews, collections; verified Unsplash photos
+  lib/          api.ts (mock endpoints with latency), search.ts, format.ts, storage.ts
+  store/        AppStore (reducer + localStorage), headless Toasts
+  hooks/        useCafeSearch/useCafe, selectors (feed, summaries, taste profile), forms
+  components/   shared, style-agnostic pieces (Img, ConceptBar, ScrollToTop)
+  art/          code-drawn illustrations: anidoodle's sumi-e and broken-colour kits (vendored,
+                Apache-2.0) plus the coffee scenes and an <ArtCanvas> runtime
+  concepts/     c1..c5: each a self-contained mini app with its own layout, pages and components
+  pages/        Gallery, NotFound, ArtLab (dev-only page at /art-lab)
+docs/CONCEPT_BRIEF.md   the shared contract every concept was built against
+```
+
+### Ready for the real API
+
+`src/lib/api.ts` names each mock after the endpoint it becomes (`GET /api/cafes`, `GET /api/cafes/:id`,
+...). Store actions document their future writes (`POST /api/cafes/:id/reviews`,
+`PATCH /api/reviews/:id`, `POST /api/users/:id/follow`, ...). Swapping the mock bodies for `fetch`
+calls against an Express + TypeScript server leaves the hooks and the concepts untouched.
+
+## Notes
+
+- All UI copy is lowercase by design (also enforced with a CSS safety net).
+- Photo uploads, maps, link sharing and comments are simulated and labelled as demo features.
+- The paintings draw themselves the first time they appear, then load from cache. With
+  `prefers-reduced-motion` they appear finished.

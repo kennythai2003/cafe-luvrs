@@ -1,0 +1,134 @@
+/* cafe journal: the paper, ink and motion that tailwind utilities can't express on their own.
+   everything is scoped under .cj so other concepts are untouched. */
+
+.cj {
+  --paper: #f3ede0;
+  --paper-hi: #f8f4ea;
+  --paper-lo: #ebe3d3;
+  --ink: #2b1d16;
+  --ink-2: #3b2a20;
+  --muted: #8a5a3c;
+  --faint: #9c8670;
+  --seal: #b8352b;
+  --rule: #d8cbb3;
+  --ring: #3b2a20;
+  --sk-a: #e7ddca;
+  --sk-b: #f4eee2;
+  background: var(--paper);
+  color: var(--ink-2);
+  font-family: var(--font-journal);
+}
+.cj ::selection { background: #e7c9b2; color: var(--ink); }
+
+/* page turn: a soft rise when the route changes */
+@keyframes cj-turn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.cj-turn { animation: cj-turn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* ink stamp press on save */
+@keyframes cj-stamp {
+  0% { transform: scale(1) rotate(0); }
+  35% { transform: scale(0.84) rotate(-5deg); }
+  70% { transform: scale(1.07) rotate(-2deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+.cj-stamp-press { animation: cj-stamp 0.4s ease-out; }
+
+/* stamped seal mark that fades in like ink soaking in */
+@keyframes cj-soak {
+  from { opacity: 0; transform: scale(1.4) rotate(-12deg); }
+  to { opacity: 1; transform: scale(1) rotate(-6deg); }
+}
+.cj-soak { animation: cj-soak 0.35s ease-out both; }
+
+/* toast slips */
+@keyframes cj-slip {
+  from { opacity: 0; transform: translateY(14px) rotate(-1.5deg); }
+  to { opacity: 1; transform: rotate(-1deg); }
+}
+.cj-slip { animation: cj-slip 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+@keyframes cj-drop {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: none; }
+}
+.cj-drop { animation: cj-drop 0.28s ease-out both; }
+@keyframes cj-fade { from { opacity: 0; } to { opacity: 1; } }
+.cj-fade { animation: cj-fade 0.2s ease-out both; }
+
+/* lined writing paper: lines move with the text as it scrolls */
+.cj-lined {
+  background-color: var(--paper-hi);
+  background-image:
+    linear-gradient(to right, transparent 2.6rem, rgba(184, 53, 43, 0.35) 2.6rem, rgba(184, 53, 43, 0.35) calc(2.6rem + 1px), transparent calc(2.6rem + 1px)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 31px, #d9cab0 31px, #d9cab0 32px);
+  background-attachment: local;
+  line-height: 32px;
+  padding: 0 1rem 0 3.25rem;
+}
+
+/* a single ruled writing line for short answers */
+.cj-line-input {
+  background: transparent;
+  border: 0;
+  border-bottom: 1.5px solid #cdbb9c;
+  border-radius: 0;
+  padding: 0.35rem 0.1rem;
+  width: 100%;
+  transition: border-color 0.2s;
+}
+.cj-line-input:hover { border-bottom-color: var(--muted); }
+.cj-line-input:focus { border-bottom-color: var(--ink-2); outline: none; }
+.cj-line-input:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.cj-line-input::placeholder, .cj-lined::placeholder { color: #ad9a83; font-style: italic; }
+
+/* menu card dotted leaders */
+.cj-leader {
+  flex: 1 1 1rem;
+  min-width: 1rem;
+  border-bottom: 2px dotted #bba78a;
+  margin: 0 0.5rem;
+  transform: translateY(-0.32em);
+}
+
+/* drop cap for intro paragraphs */
+.cj-dropcap::first-letter {
+  float: left;
+  font-size: 4.4em;
+  line-height: 0.8;
+  padding: 0.06em 0.12em 0 0;
+  color: var(--seal);
+  font-weight: 500;
+  font-style: normal;
+}
+
+/* a hand-drawn brush underline */
+.cj-underline {
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'><path d='M3 6 C 45 2, 110 9, 197 4' stroke='%23b8352b' stroke-opacity='.8' stroke-width='2.4' fill='none' stroke-linecap='round'/></svg>") left bottom / 100% 0.38em no-repeat;
+  padding-bottom: 0.12em;
+}
+
+/* hairline double rule, like a printed masthead */
+.cj-double-rule { border-top: 1px solid var(--ink-2); box-shadow: 0 3px 0 -2px var(--ink-2); }
+
+/* paper card with a faint deckled shadow */
+.cj-card {
+  background: var(--paper-hi);
+  box-shadow: 0 1px 0 rgba(59, 42, 32, 0.08), 0 10px 24px -18px rgba(59, 42, 32, 0.45);
+}
+
+/* index tabs for the search filter groups */
+.cj-tab {
+  position: relative;
+  border: 1px solid var(--rule);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: var(--paper-lo);
+  transition: background 0.2s, transform 0.2s, color 0.2s;
+}
+.cj-tab:hover { background: #e4d9c5; }
+.cj-tab[aria-selected="true"] { background: var(--paper-hi); transform: translateY(1px); color: var(--ink); z-index: 1; }
+
+.cj-photo { filter: sepia(0.08) saturate(0.92); }

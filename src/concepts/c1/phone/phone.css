@@ -1,0 +1,166 @@
+/* cafe journal, the phone app: the native kit themed as cream xuan paper and espresso ink.
+   scoped under .cjp (which also carries .cj, so the journal's tokens apply). */
+
+.cjp {
+  --app-bg: var(--paper);
+  --app-fg: var(--ink-2);
+  --app-muted: var(--muted);
+  --app-bar-bg: rgba(243, 237, 224, 0.92);
+  --app-bar-border: rgba(59, 42, 32, 0.2);
+  --app-accent: var(--ink);
+  --app-tab-inactive: #a08b74;
+  --app-sheet-bg: var(--paper-hi);
+  --app-backdrop: rgba(43, 29, 22, 0.38);
+  --app-title-font: var(--font-journal);
+  --app-title-size: 38px;
+  --app-title-weight: 380;
+  --app-radius: 18px;
+  --app-seg-bg: var(--paper-lo);
+  --app-seg-on: var(--paper-hi);
+  --app-press: rgba(59, 42, 32, 0.07);
+  --app-badge: var(--seal);
+  --app-badge-fg: var(--paper-hi);
+  --cjp-top: calc(var(--app-bar-h) + var(--app-safe-top));
+}
+
+/* large titles: printed, a touch condensed */
+.cjp .app-large-title {
+  color: var(--ink);
+  letter-spacing: -0.03em;
+  padding-bottom: 0;
+}
+.cjp .app-bar__title {
+  font-family: var(--font-journal);
+  font-size: 17px;
+  font-weight: 480;
+  color: var(--ink);
+}
+.cjp .app-bar-btn { color: var(--ink-2); }
+.cjp .app-bar[data-over-media="true"][data-solid="false"] .app-bar-btn {
+  background: rgba(43, 29, 22, 0.42);
+  color: var(--paper-hi);
+}
+
+/* tab bar: paper, hairline, serif labels; the active tab gets a brush underline */
+.cjp .app-tab {
+  font-family: var(--font-journal);
+  font-size: 11px;
+  font-weight: 450;
+  letter-spacing: 0.01em;
+}
+.cjp .app-tab > span:last-child { padding-bottom: 2px; }
+.cjp .app-tab[aria-current="page"] > span:last-child {
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'><path d='M3 6 C 45 2, 110 9, 197 4' stroke='%23b8352b' stroke-opacity='.85' stroke-width='3' fill='none' stroke-linecap='round'/></svg>") left bottom / 100% 4px no-repeat;
+}
+
+/* the raised ink pen in the middle of the tab bar */
+.cjp-pen {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: var(--ink-2);
+  color: var(--paper-hi);
+  transform: translateY(-14px);
+  box-shadow: 0 0 0 5px var(--paper), 0 12px 22px -10px rgba(43, 29, 22, 0.8);
+  transition: transform 0.14s ease, background-color 0.15s ease;
+}
+.cjp-pen:active { transform: translateY(-14px) scale(0.9); background: var(--ink); }
+
+/* segmented control in serif */
+.cjp .app-seg__opt { font-family: var(--font-journal); font-weight: 450; font-size: 14px; }
+.cjp .app-seg__opt[aria-pressed="true"] { box-shadow: 0 1px 2px rgba(59, 42, 32, 0.18); }
+
+/* sheets: paper surface */
+.cjp .app-sheet { box-shadow: 0 -12px 40px rgba(43, 29, 22, 0.22); }
+
+/* the kit anchors toasts above the tab bar; on screens with an action bar lift them over it too */
+.cjp:has(.app-actionbar) .app-toast-anchor { bottom: calc(var(--app-safe-bottom) + 80px); }
+
+/* something under the top bar that stays put while the screen scrolls (search field, segmented) */
+.cjp-sticky {
+  position: sticky;
+  top: var(--cjp-top);
+  z-index: 30;
+  background: var(--paper);
+}
+.cjp-sticky[data-stuck="true"] { box-shadow: 0 0.5px 0 var(--app-bar-border); }
+
+/* finger feedback for rows and cards */
+.cjp-press { transition: transform 0.14s ease, background-color 0.14s ease, opacity 0.14s; }
+.cjp-press:active { transform: scale(0.98); opacity: 0.85; }
+.cjp-row:active { background: var(--app-press); }
+
+/* a full-bleed swipeable photo pager */
+.cjp-pager {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.cjp-pager::-webkit-scrollbar { display: none; }
+.cjp-pager > * { flex: none; width: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+
+/* the "kept" seal pressed onto the cover photo */
+.cjp-seal {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 2px solid rgba(248, 244, 234, 0.85);
+  outline: 1.5px solid var(--seal);
+  background: var(--seal);
+  color: var(--paper-hi);
+  font-family: var(--font-hand);
+  font-size: 22px;
+  line-height: 1;
+  border-radius: 6px;
+  transform: rotate(-6deg);
+  box-shadow: 0 6px 16px -8px rgba(43, 29, 22, 0.7);
+}
+
+/* lined paper that fills the screen in the composer */
+.cjp-paper {
+  min-height: max(46dvh, 300px);
+  font-size: 17px;
+}
+
+/* paper slip toasts */
+.cjp-slip {
+  width: 100%;
+  max-width: 380px;
+  background: var(--paper-hi);
+  border: 1px solid var(--rule);
+  box-shadow: 0 16px 30px -16px rgba(43, 29, 22, 0.65);
+  clip-path: polygon(0 3%, 6% 0, 18% 2%, 33% 0, 51% 2%, 68% 0, 84% 2%, 100% 0, 100% 97%, 92% 100%, 76% 98%, 58% 100%, 40% 98%, 22% 100%, 8% 98%, 0 100%);
+}
+
+/* checkbox squares inked in seal red */
+.cjp-check {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 4px;
+  border: 1.5px solid rgba(59, 42, 32, 0.35);
+  color: transparent;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.cjp-check[data-on="true"] { background: var(--seal); border-color: var(--seal); color: var(--paper-hi); }
+
+/* index tabs in the filter sheet */
+.cjp-tabs { display: flex; gap: 4px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+.cjp-tabs::-webkit-scrollbar { display: none; }
+.cjp-tabs .cj-tab { min-height: 44px; flex: none; }
+
+/* expanding prompt rows in the composer */
+.cjp-fold[data-open="true"] .cjp-fold__chev { transform: rotate(180deg); }
+.cjp-fold__chev { transition: transform 0.2s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cjp-press:active, .cjp-pen:active { transform: none; }
+}

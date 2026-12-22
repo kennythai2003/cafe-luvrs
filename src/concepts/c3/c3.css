@@ -1,0 +1,169 @@
+/* concept 3 motion + texture. everything is scoped under .c3 so other concepts are untouched.
+   the global prefers-reduced-motion rule in index.css shortens all of these. */
+
+.c3 {
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --sk-a: #f6e6cf;
+  --sk-b: #fff3e1;
+}
+
+/* springy hover lift + pressed squish */
+.c3 .lift {
+  transition: transform 320ms var(--spring), box-shadow 220ms var(--soft), background-color 160ms ease;
+}
+.c3 .lift:hover {
+  transform: translateY(-4px) rotate(-0.6deg);
+}
+.c3 .lift:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 90ms;
+}
+.c3 .squish {
+  transition: transform 260ms var(--spring), background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+.c3 .squish:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.c3 .squish:active:not(:disabled) {
+  transform: scale(0.93);
+  transition-duration: 80ms;
+}
+/* a sticker button pressing into its offset shadow */
+.c3 .press-shadow:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 #2d1b12;
+}
+
+@keyframes c3-wiggle {
+  0%, 100% { transform: rotate(var(--tilt, 0deg)); }
+  25% { transform: rotate(calc(var(--tilt, 0deg) - 9deg)) scale(1.06); }
+  60% { transform: rotate(calc(var(--tilt, 0deg) + 7deg)) scale(1.06); }
+}
+.c3 .wiggle {
+  transform: rotate(var(--tilt, 0deg));
+}
+.c3 .wiggle:hover,
+.c3 .wiggle-parent:hover .wiggle,
+.c3 .wiggle-parent:focus-visible .wiggle {
+  animation: c3-wiggle 520ms var(--soft);
+}
+
+@keyframes c3-pop {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.38); }
+  55% { transform: scale(0.88); }
+  80% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+.c3 .pop {
+  animation: c3-pop 520ms var(--soft);
+}
+
+/* sparkle burst: n little dots fly out along --a (angle) and fade */
+@keyframes c3-burst {
+  0% { transform: rotate(var(--a)) translateY(0) scale(0.4); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: rotate(var(--a)) translateY(-26px) scale(1); opacity: 0; }
+}
+.c3 .burst > i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  border-radius: 999px;
+  opacity: 0;
+  animation: c3-burst 620ms var(--soft) forwards;
+}
+
+@keyframes c3-slap {
+  0% { transform: rotate(-40deg) scale(0); opacity: 0; }
+  55% { transform: rotate(calc(var(--tilt, 0deg) + 8deg)) scale(1.25); opacity: 1; }
+  100% { transform: rotate(var(--tilt, 0deg)) scale(1); opacity: 1; }
+}
+.c3 .slap {
+  animation: c3-slap 520ms var(--spring) both;
+}
+
+@keyframes c3-shuffle {
+  0% { transform: rotateY(0) scale(1); }
+  45% { transform: rotateY(90deg) scale(0.92); }
+  55% { transform: rotateY(-90deg) scale(0.92); }
+  100% { transform: rotateY(0) scale(1); }
+}
+.c3 .shuffle {
+  animation: c3-shuffle 560ms var(--spring);
+}
+@keyframes c3-spin {
+  to { transform: rotate(360deg); }
+}
+.c3 .spin-once {
+  animation: c3-spin 560ms var(--spring);
+}
+
+@keyframes c3-rise {
+  from { transform: translateY(14px) scale(0.98); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.c3 .rise {
+  animation: c3-rise 420ms var(--spring) both;
+}
+@keyframes c3-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.c3 .fade {
+  animation: c3-fade 200ms ease both;
+}
+@keyframes c3-sheet {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.c3 .sheet-in {
+  animation: c3-sheet 360ms var(--spring) both;
+}
+@keyframes c3-toast {
+  0% { transform: translateY(24px) scale(0.85); opacity: 0; }
+  60% { transform: translateY(-4px) scale(1.03); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+.c3 .toast-in {
+  animation: c3-toast 420ms var(--spring) both;
+}
+@keyframes c3-float {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
+  50% { transform: translateY(-6px) rotate(var(--tilt, 0deg)); }
+}
+.c3 .float {
+  animation: c3-float 4s ease-in-out infinite;
+}
+
+/* faint dotted paper on the oat background */
+.c3 .dots {
+  background-image: radial-gradient(rgba(45, 27, 18, 0.07) 1.2px, transparent 1.3px);
+  background-size: 18px 18px;
+}
+
+/* speech-bubble tail for luvr notes */
+.c3 .bubble-tail::after {
+  content: "";
+  position: absolute;
+  left: 28px;
+  bottom: -9px;
+  width: 16px;
+  height: 16px;
+  background: inherit;
+  border-right: 2px solid #2d1b12;
+  border-bottom: 2px solid #2d1b12;
+  transform: rotate(45deg);
+  border-bottom-right-radius: 4px;
+}
+
+.c3 .snap-x {
+  scroll-snap-type: x mandatory;
+}
+.c3 .snap-start {
+  scroll-snap-align: start;
+}

@@ -130,6 +130,8 @@ export function useSearchState() {
     city,
     filters,
     activeCount: activeFilterCount(filters),
+    /** set several of q / city / filters in one url write (separate calls would overwrite each other) */
+    update: write,
     setQ: (v: string) => write({ q: v }),
     setCity: (v: string) => write({ city: v }),
     setFilters: (f: Filters) => write({ filters: f }),

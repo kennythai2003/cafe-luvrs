@@ -29,6 +29,7 @@ type Action =
   | { type: "createCollection"; collection: Collection }
   | { type: "updateCollection"; id: ID; patch: Partial<Pick<Collection, "name" | "description" | "emoji" | "isPublic">> }
   | { type: "deleteCollection"; id: ID }
+  | { type: "restoreCollection"; collection: Collection }
   | { type: "toggleInCollection"; id: ID; cafeId: ID }
   | { type: "upsertReview"; review: Review }
   | { type: "deleteReview"; id: ID }
@@ -47,6 +48,9 @@ function reducer(s: DemoState, a: Action): DemoState {
       return { ...s, collections: [a.collection, ...s.collections] };
     case "updateCollection":
       return { ...s, collections: s.collections.map((c) => (c.id === a.id ? { ...c, ...a.patch } : c)) };
+    case "restoreCollection":
+      // decided here, against current state: an undo closure only holds the state from when it was made
+      return s.collections.some((c) => c.id === a.collection.id) ? s : { ...s, collections: [a.collection, ...s.collections] };
     case "deleteCollection":
       return { ...s, collections: s.collections.filter((c) => c.id !== a.id) };
     case "toggleInCollection":
@@ -93,6 +97,10 @@ export interface StoreApi {
   saveReview: (d: ReviewDraft) => Review;
   /** DELETE /api/reviews/:id */
   deleteReview: (id: ID) => void;
+  /** undo for deleteReview: puts the exact review back (same id and dates) */
+  restoreReview: (review: Review) => void;
+  /** undo for deleteCollection: puts the exact collection back (same id) */
+  restoreCollection: (collection: Collection) => void;
   /** POST|DELETE /api/users/:id/follow — returns the new following state */
   toggleFollow: (userId: ID) => boolean;
   /** clears every local change and restores the seed data */
@@ -150,6 +158,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         return review;
       },
       deleteReview: (id) => dispatch({ type: "deleteReview", id }),
+      restoreReview: (review) => dispatch({ type: "upsertReview", review }),
+      restoreCollection: (collection) => dispatch({ type: "restoreCollection", collection }),
       toggleFollow: (userId) => {
         dispatch({ type: "toggleFollow", userId });
         return !state.following.includes(userId);

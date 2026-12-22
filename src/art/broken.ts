@@ -152,10 +152,10 @@ const GROUND_V = 0.7;
 const terraceField: Field = (u, v) => {
   const d = Math.hypot((u - SUN[0]) * 1.5, v - SUN[1]);
   // table top (focal), its pedestal, the cup on it
-  const tx = (u - 0.68) / 0.17, ty = (v - 0.8) / 0.045;
+  const tx = (u - 0.68) / 0.2, ty = (v - 0.8) / 0.06;
   if (tx * tx + ty * ty < 1) return { c: ty < -0.45 ? mixC(T.tableRim, T.pathHot, 0.5) : mixC([58, 40, 84], [92, 58, 96], 0.5 + 0.5 * ty), region: 6, ang: 0, size: 0.45, focal: true }; // contre-jour: the top in shadow, its far rim lit
-  if (Math.abs(u - 0.68) < 0.009 && v > 0.84 && v < 0.97) return { c: T.iron, region: 6, ang: Math.PI / 2, size: 0.35, focal: true };
-  if (u > 0.63 && u < 0.672 && v > 0.73 && v < 0.79) return { c: mixC([206, 196, 230], T.tableRim, u > 0.662 ? 0.8 : 0.1), region: 6, ang: Math.PI / 2, size: 0.3, focal: true };
+  if (Math.abs(u - 0.68) < 0.011 && v > 0.855 && v < 0.97) return { c: T.iron, region: 6, ang: Math.PI / 2, size: 0.35, focal: true };
+  if (u > 0.625 && u < 0.672 && v > 0.69 && v < 0.765) return { c: mixC([206, 196, 230], T.tableRim, u > 0.662 ? 0.8 : 0.1), region: 6, ang: Math.PI / 2, size: 0.3, focal: true };
   // ground: cobbles in violet shadow, the sun's path laid along them toward us
   if (v >= GROUND_V) {
     const t = (v - GROUND_V) / (1 - GROUND_V), hw = 0.03 + 0.22 * t, k = Math.exp(-(((u - SUN[0]) / hw) ** 2)), cob = smoothstep(0.42, 0.6, nz(41, u, v, 0.02, 0.05, 2));
@@ -210,7 +210,7 @@ export const brokenTerrace = paint({
       // the chair: a curved back and a seat in the iron's violet, its legs one pull of the rigger each
       L([0.84, 0.66], [0.9, 0.66], 6, T.iron, 700, 0), L([0.842, 0.66], [0.845, 0.95], 4, T.iron, 701), L([0.898, 0.66], [0.9, 0.95], 4, T.iron, 702), L([0.83, 0.8], [0.91, 0.8], 7, T.iron, 703, 0), L([0.84, 0.662], [0.9, 0.662], 2.5, T.tableRim, 710, 0),
       // the cup's handle, and a saucer under it
-      L([0.672, 0.745], [0.684, 0.772], 4, [236, 232, 244], 711), L([0.62, 0.792], [0.684, 0.792], 5, [236, 222, 214], 712, 0),
+      L([0.672, 0.705], [0.686, 0.742], 4, [236, 232, 244], 711), L([0.612, 0.768], [0.69, 0.768], 5, [236, 222, 214], 712, 0),
       // pedestal foot
       L([0.64, 0.97], [0.72, 0.97], 8, T.iron, 704, 0),
       // awning hem lit by the sun, the window sill

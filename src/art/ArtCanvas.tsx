@@ -24,7 +24,7 @@ const makeLayer = (w: number, h: number): Layer => {
 // They are also kept in localStorage (as webp), so a refresh does not repaint from scratch.
 const finished = new Map<string, HTMLCanvasElement>();
 // bump when any piece changes, so stale paintings are never shown
-const STORE = "cafe-luvrs:art:v3:";
+const STORE = "cafe-luvrs:art:v4:";
 const remember = (key: string, c: HTMLCanvasElement) => {
   try {
     localStorage.setItem(STORE + key, c.toDataURL("image/webp", 0.86));

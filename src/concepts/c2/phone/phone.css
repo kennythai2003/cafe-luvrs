@@ -1,0 +1,77 @@
+/* concept 2 phone app: motion + list mechanics. everything is scoped under .c2p so the tablet /
+   desktop layout is untouched. motion is 150-200ms, ease-out. */
+.c2p {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+.c2p ::selection {
+  background: rgba(31, 111, 74, 0.15);
+}
+
+@keyframes c2p-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes c2p-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes c2p-push {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes c2p-pop {
+  0% { transform: scale(0.7); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+@keyframes c2p-toast {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.c2p-in { animation: c2p-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.c2p-fade { animation: c2p-fade 0.15s ease-out both; }
+.c2p-push { animation: c2p-push 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@keyframes c2p-back {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: none; }
+}
+.c2p-back { animation: c2p-back 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.c2p-pop { animation: c2p-pop 0.2s ease-out; }
+.c2p-toast { animation: c2p-toast 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* pressed state for buttons: a quick, small scale */
+.c2p-press {
+  transition: transform 0.15s ease-out, opacity 0.15s ease-out, background-color 0.15s ease-out, color 0.15s ease-out, border-color 0.15s ease-out;
+}
+.c2p-press:active { transform: scale(0.97); }
+.c2p-press:disabled { opacity: 0.4; pointer-events: none; }
+
+/* plain lists: the hairline under the text column disappears on the last row */
+.c2p-list > li:last-child .c2p-sep { border-bottom-color: transparent; }
+
+/* ios inset grouped lists: white card, hairlines inset to the text column */
+.c2p-group > * { position: relative; }
+.c2p-group > *:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: var(--c2p-inset, 16px);
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: #e7e5e4;
+  pointer-events: none;
+}
+
+/* the hours disclosure chevron */
+.c2p-chev { transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
+[aria-expanded="true"] .c2p-chev { transform: rotate(90deg); }
+
+/* search field: native clear button off, we draw our own */
+.c2p input[type="search"]::-webkit-search-cancel-button,
+.c2p input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+
+/* photo pager */
+.c2p-pager { scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.c2p-pager::-webkit-scrollbar { display: none; }
+.c2p-pager > * { scroll-snap-align: center; scroll-snap-stop: always; }
